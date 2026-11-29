@@ -93,14 +93,15 @@ service cloud.firestore {
 
     match /invitations/{invitationId} {
       allow create: if request.resource.data.keys().hasOnly([
-        'name', 'celebrants', 'firstName', 'age', 'gender', 'secondName', 'secondAge', 'secondGender', 'messageMode', 'eventDate', 'eventTime', 'venueName', 'address',
+        'name', 'headline', 'celebrants', 'firstName', 'age', 'gender', 'secondName', 'secondAge', 'secondGender', 'messageMode', 'eventDate', 'eventTime', 'venueName', 'address',
         'location', 'message', 'theme', 'photoData', 'contacts', 'wazeEnabled', 'clientCanEdit', 'pizzaCalculatorEnabled', 'status', 'accessCodeId',
         'managementTokenHash', 'expiresAt', 'createdAt'
       ])
       && request.resource.data.name is string
       && request.resource.data.name.size() >= 2
       && request.resource.data.name.size() <= 400
-      && (!request.resource.data.keys().hasAny(['celebrants']) || (request.resource.data.celebrants is list && request.resource.data.celebrants.size() >= 1 && request.resource.data.celebrants.size() <= 20))
+      && (!request.resource.data.keys().hasAny(['headline']) || (request.resource.data.headline is string && request.resource.data.headline.size() <= 120))
+      && (!request.resource.data.keys().hasAny(['celebrants']) || (request.resource.data.celebrants is list && request.resource.data.celebrants.size() <= 20))
       && (!request.resource.data.keys().hasAny(['firstName']) || (request.resource.data.firstName is string && request.resource.data.firstName.size() <= 40))
       && (!request.resource.data.keys().hasAny(['gender']) || request.resource.data.gender in ['male', 'female'])
       && (!request.resource.data.keys().hasAny(['secondName']) || (request.resource.data.secondName is string && request.resource.data.secondName.size() <= 40))
@@ -190,16 +191,20 @@ service cloud.firestore {
     match /invitationManagementLinks/{invitationId} {
       allow read, update, delete: if isAdmin();
       allow create: if isAdmin() || (
-        request.resource.data.keys().hasOnly(['token', 'accessCodeId', 'createdAt'])
+        request.resource.data.keys().hasOnly(['token', 'accessCodeId', 'accessId', 'createdAt'])
         && request.resource.data.token is string
         && request.resource.data.token.size() >= 40
         && request.resource.data.token.size() <= 80
-        && request.resource.data.accessCodeId is string
-        && request.resource.data.accessCodeId.size() == 64
+        && ((request.resource.data.keys().hasAny(['accessCodeId']) && request.resource.data.accessCodeId is string && request.resource.data.accessCodeId.size() == 64) || (request.resource.data.keys().hasAny(['accessId']) && request.resource.data.accessId is string && request.resource.data.accessId.size() == 64))
         && request.resource.data.createdAt == request.time
-        && getAfter(/databases/$(database)/documents/invitations/$(invitationId)).data.accessCodeId == request.resource.data.accessCodeId
-        && getAfter(/databases/$(database)/documents/invitationAccess/$(request.resource.data.accessCodeId)).data.used == true
-        && getAfter(/databases/$(database)/documents/invitationAccess/$(request.resource.data.accessCodeId)).data.invitationId == invitationId
+        && ((request.resource.data.keys().hasAny(['accessCodeId'])
+          && getAfter(/databases/$(database)/documents/invitations/$(invitationId)).data.accessCodeId == request.resource.data.accessCodeId
+          && getAfter(/databases/$(database)/documents/invitationAccess/$(request.resource.data.accessCodeId)).data.used == true
+          && getAfter(/databases/$(database)/documents/invitationAccess/$(request.resource.data.accessCodeId)).data.invitationId == invitationId)
+          || (request.resource.data.keys().hasAny(['accessId'])
+          && getAfter(/databases/$(database)/documents/invitations/$(invitationId)).data.accessCodeId == request.resource.data.accessId
+          && getAfter(/databases/$(database)/documents/invitationAccess/$(request.resource.data.accessId)).data.used == true
+          && getAfter(/databases/$(database)/documents/invitationAccess/$(request.resource.data.accessId)).data.invitationId == invitationId))
       );
     }
 
