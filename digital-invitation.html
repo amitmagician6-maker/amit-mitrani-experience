@@ -37,6 +37,8 @@
         <div class="step"><b>1</b><span>פרטי האירוע</span></div>
         <div id="celebrants-list"></div>
         <button class="secondary-action" id="add-celebrant" type="button">＋ הוסף חוגג/ת</button>
+        <label>כותרת מעל התמונה — לא חובה<input name="headline" maxlength="120" placeholder="לדוגמה: אמית ורימונה חוגגים 5"></label>
+        <small class="privacy">אפשר להשאיר ריק כשהשמות והגיל כבר מופיעים בתמונה. במקרה כזה התמונה תופיע ללא חלל ריק מעליה.</small>
         <div class="two"><label>תאריך<input name="eventDate" type="date" required></label><label>שעה<input name="eventTime" type="time" required value="17:00"></label></div>
         <label>שם המקום<input name="venueName" required maxlength="80" placeholder="לדוגמה: אולם הקסמים"></label>
         <label>כתובת מלאה<input name="address" required maxlength="160" autocomplete="street-address" placeholder="רחוב, מספר, עיר"></label>
@@ -63,7 +65,7 @@
 
       <article class="preview theme-magic" id="preview">
         <div class="invite-decoration" aria-hidden="true"></div><div class="seal">הזמנה ליום הולדת</div>
-        <div class="invite-identity"><small>בואו לחגוג איתנו</small><h2 id="preview-name">האירוע שלכם</h2><p id="preview-age"></p></div>
+        <div class="invite-identity" id="preview-identity" hidden><small>בואו לחגוג איתנו</small><h2 id="preview-name"></h2></div>
         <div class="invite-photo"><img id="preview-photo" alt="" hidden><span class="photo-placeholder">🎉</span></div>
         <div class="preview-copy"><p id="preview-message">מחכים לחגוג איתכם!</p></div>
         <div class="details"><span><small>תאריך</small><b id="preview-date">לבחירתכם</b></span><span><small>שעה</small><b id="preview-time">17:00</b></span><span><small>מקום</small><b id="preview-venue">יעודכן כאן</b></span><span><small>כתובת</small><b id="preview-address">יעודכן כאן</b></span></div>
@@ -80,7 +82,7 @@
 
     <section class="guest" id="guest-view" hidden>
       <article class="preview guest-card" id="guest-card">
-        <div class="invite-decoration" aria-hidden="true"></div><div class="seal">הזמנה ליום הולדת</div><div class="invite-identity"><small>בואו לחגוג איתנו</small><h1 id="guest-name"></h1><p id="guest-age"></p></div><div class="invite-photo"><img id="guest-photo" alt="" hidden><span class="photo-placeholder">🎉</span></div>
+        <div class="invite-decoration" aria-hidden="true"></div><div class="seal">הזמנה ליום הולדת</div><div class="invite-identity" id="guest-identity"><small>בואו לחגוג איתנו</small><h1 id="guest-name"></h1><p id="guest-age"></p></div><div class="invite-photo"><img id="guest-photo" alt="" hidden><span class="photo-placeholder">🎉</span></div>
         <div class="preview-copy"><p id="guest-message"></p></div>
         <div class="details"><span><small>תאריך</small><b id="guest-date"></b></span><span><small>שעה</small><b id="guest-time"></b></span><span><small>מקום</small><b id="guest-venue"></b></span><span><small>כתובת</small><b id="guest-address"></b></span></div>
       </article>
