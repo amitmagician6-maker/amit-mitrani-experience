@@ -25,8 +25,8 @@ export const startInvitationAdmin=()=>{
   const renderSnapshot=async snapshot=>{items=await Promise.all(snapshot.docs.map(async entry=>{const responses=await getDocs(collection(db,"invitations",entry.id,"responses"));return{id:entry.id,...entry.data(),responses:responses.docs.map(x=>({id:x.id,...x.data()}))}}));render(list,stats,pastList)};
   const invitations=collection(db,"invitations");
   onSnapshot(invitations,async snapshot=>{
-    // A stale offline cache must never make the admin look as though invitations were deleted.
-    if(snapshot.empty&&snapshot.metadata.fromCache){list.innerHTML='<p class="empty">טוען את ההזמנות…</p>';try{const serverSnapshot=await getDocsFromServer(invitations);await renderSnapshot(serverSnapshot)}catch(error){console.error(error);list.innerHTML='<p class="empty">לא הצלחנו להתחבר לנתוני ההזמנות. נסו שוב ברענון.</p>'}return}
+    // Never show an empty cache as the source of truth. Ask the server once whenever the list looks empty.
+    if(snapshot.empty){list.innerHTML='<p class="empty">טוען את ההזמנות מהשרת…</p>';try{const serverSnapshot=await getDocsFromServer(invitations);await renderSnapshot(serverSnapshot)}catch(error){console.error(error);list.innerHTML='<p class="empty">לא הצלחנו להתחבר לנתוני ההזמנות. נסו שוב ברענון.</p>'}return}
     await renderSnapshot(snapshot);
   },error=>{console.error(error);list.innerHTML='<p class="empty">לא הצלחנו לטעון את ההזמנות.</p>'});
 };
