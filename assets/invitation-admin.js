@@ -1,7 +1,7 @@
-import { db } from "./firebase-config.js";
-import { collection,deleteDoc,doc,getDocs,getDocsFromServer,onSnapshot,serverTimestamp,setDoc,updateDoc } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+import { auth, db } from "./firebase-config.js";
+import { collection,deleteDoc,doc,getDocs,serverTimestamp,setDoc,updateDoc } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
 
-let started=false,items=[],managementTokens={},searchText="";
+let started=false,items=[],managementTokens={},searchText="",reloadInvitationList=async()=>{};
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 const date=value=>value?new Intl.DateTimeFormat("he-IL",{dateStyle:"medium"}).format(new Date(`${value}T12:00:00`)):"";
 const hashCode=async value=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(String(value).toUpperCase())))).map(x=>x.toString(16).padStart(2,"0")).join("");
@@ -16,19 +16,13 @@ export const startInvitationAdmin=()=>{
   if(started)return;started=true;
   const list=document.querySelector("#invitation-admin-list"),pastList=document.querySelector("#past-invitation-admin-list"),stats=document.querySelector("#invitation-admin-stats"),search=document.querySelector("#invitation-search");if(!list)return;
   if(search)search.addEventListener("input",()=>{searchText=search.value.trim().toLocaleLowerCase("he");render(list,stats,pastList)});
-  onSnapshot(collection(db,"invitationManagementLinks"),snapshot=>{managementTokens=Object.fromEntries(snapshot.docs.map(entry=>[entry.id,entry.data().token]).filter(([,token])=>typeof token==="string"));render(list,stats,pastList)},error=>console.error(error));
   document.querySelector('[data-invitation-jump]')?.addEventListener('click',()=>setTimeout(()=>document.querySelector('#digital-invitations')?.scrollIntoView({behavior:'smooth',block:'start'}),50));
   const codeButton=document.querySelector("#create-invitation-code"),codeResult=document.querySelector("#invitation-access-result");
   const linkButton=document.querySelector("#create-invitation-link");
   if(linkButton)linkButton.onclick=async()=>{linkButton.disabled=true;try{const token=strongToken(),id=await hashCode(token.toUpperCase()),expiresAt=new Date();expiresAt.setDate(expiresAt.getDate()+30);await setDoc(doc(db,"invitationAccess",id),{active:true,used:false,type:"personal-link",expiresAt,createdAt:serverTimestamp()});const url=`${location.origin}/digital-invitation.html?access=${encodeURIComponent(token)}`;codeResult.hidden=false;codeResult.innerHTML=`<b>הקישור האישי מוכן</b><p>הקישור תקף להזמנה אחת ולמשך 30 יום. שלח אותו ללקוח ב־WhatsApp:</p><p><a href="${url}" target="_blank" rel="noopener">${url}</a></p><button class="btn btn-primary" type="button">העתקת הקישור ללקוח</button>`;codeResult.querySelector("button").onclick=async()=>{await navigator.clipboard.writeText(`היי, זה הקישור האישי שלך להכנת ההזמנה הדיגיטלית:\n${url}`);codeResult.querySelector("button").textContent="הקישור הועתק ✓"}}catch(error){console.error(error);alert("לא הצלחנו ליצור קישור אישי.")}finally{linkButton.disabled=false}};
   if(codeButton)codeButton.onclick=async()=>{codeButton.disabled=true;try{const code=`AM-${crypto.getRandomValues(new Uint32Array(1))[0].toString().slice(0,6).padStart(6,"0")}`,id=await hashCode(code);await setDoc(doc(db,"invitationAccess",id),{active:true,used:false,createdAt:serverTimestamp()});const url=`${location.origin}/digital-invitation.html`;codeResult.hidden=false;codeResult.innerHTML=`<b>קוד חדש: <span>${code}</span></b><p>שלח ללקוח את הקוד ואת הקישור: <a href="${url}" target="_blank" rel="noopener">${url}</a></p><button class="btn" type="button">העתקת קוד וקישור</button>`;codeResult.querySelector("button").onclick=async()=>{await navigator.clipboard.writeText(`קוד להכנת ההזמנה: ${code}\n${url}`);codeResult.querySelector("button").textContent="הועתק ✓"}}catch(error){console.error(error);alert("לא הצלחנו ליצור קוד.")}finally{codeButton.disabled=false}};
-  const renderSnapshot=async snapshot=>{items=await Promise.all(snapshot.docs.map(async entry=>{const responses=await getDocs(collection(db,"invitations",entry.id,"responses"));return{id:entry.id,...entry.data(),responses:responses.docs.map(x=>({id:x.id,...x.data()}))}}));render(list,stats,pastList)};
-  const invitations=collection(db,"invitations");
-  onSnapshot(invitations,async snapshot=>{
-    // Never show an empty cache as the source of truth. Ask the server once whenever the list looks empty.
-    if(snapshot.empty){list.innerHTML='<p class="empty">טוען את ההזמנות מהשרת…</p>';try{const serverSnapshot=await getDocsFromServer(invitations);await renderSnapshot(serverSnapshot)}catch(error){console.error(error);list.innerHTML='<p class="empty">לא הצלחנו להתחבר לנתוני ההזמנות. נסו שוב ברענון.</p>'}return}
-    await renderSnapshot(snapshot);
-  },error=>{console.error(error);list.innerHTML='<p class="empty">לא הצלחנו לטעון את ההזמנות.</p>'});
+  reloadInvitationList=async()=>{list.innerHTML='<p class="empty">טוען הזמנות…</p>';try{const token=await auth.currentUser?.getIdToken(),response=await fetch("https://me-west1-amit-mitrani-crm.cloudfunctions.net/listAdminInvitations",{headers:{Authorization:`Bearer ${token||""}`}}),payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.message||"לא הצלחנו לטעון את ההזמנות.");items=(payload.invitations||[]).map(item=>({...item,expiresAt:item.expiresAt?{toDate:()=>new Date(item.expiresAt)}:null,responses:Array.isArray(item.responses)?item.responses:[]}));managementTokens=Object.fromEntries(items.filter(item=>item.managementToken).map(item=>[item.id,item.managementToken]));render(list,stats,pastList)}catch(error){console.error(error);list.innerHTML=`<p class="empty">${esc(error.message||"לא הצלחנו לטעון את ההזמנות. נסו שוב ברענון.")}</p>`}};
+  reloadInvitationList();
 };
 
 const render=(list,stats,pastList)=>{

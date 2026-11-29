@@ -210,6 +210,31 @@ export const buildInvitationManagementView = onDocumentCreated({
   }
 });
 
+export const listAdminInvitations = onRequest({ region: "me-west1", cors: ["https://amitgic.co.il", "https://www.amitgic.co.il"] }, async (request, response) => {
+  if (request.method !== "GET") { response.status(405).json({ message: "Method not allowed" }); return; }
+  try {
+    await requireAdmin(request);
+    const snapshot = await db.collection("invitations").get();
+    const invitations = await Promise.all(snapshot.docs.map(async (entry) => {
+      const invitation = entry.data();
+      const [responses, managementLink] = await Promise.all([entry.ref.collection("responses").get(), db.collection("invitationManagementLinks").doc(entry.id).get()]);
+      return {
+        id: entry.id,
+        name: text(invitation.name, "האירוע"), eventDate: text(invitation.eventDate, ""), eventTime: text(invitation.eventTime, ""),
+        venueName: text(invitation.venueName, ""), location: text(invitation.location, ""), address: text(invitation.address, ""), status: text(invitation.status, "active"),
+        expiresAt: invitation.expiresAt?.toDate?.().toISOString() || "", managementToken: text(managementLink.data()?.token, ""),
+        responses: responses.docs.map((item) => ({ id: item.id, guestName: text(item.data().guestName, ""), guardianPhone: text(item.data().guardianPhone, ""), response: text(item.data().response, ""), guestCount: Number(item.data().guestCount || 0), note: text(item.data().note, "") }))
+      };
+    }));
+    response.status(200).json({ invitations });
+  } catch (error) {
+    const message = String(error?.message || "");
+    if (message === "unauthorized" || message === "forbidden") { response.status(403).json({ message: "גישה למנהל בלבד" }); return; }
+    console.error("listAdminInvitations failed", { message: message.slice(0, 180) });
+    response.status(500).json({ message: "לא הצלחנו לטעון את ההזמנות." });
+  }
+});
+
 export const invitationShare = onRequest({ region: "me-west1", cors: false }, async (request, response) => {
   const invitationId = String(request.query.id || "");
   if (!/^[A-Za-z0-9_-]{10,80}$/.test(invitationId)) { response.status(404).send("Not found"); return; }

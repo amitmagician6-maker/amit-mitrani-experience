@@ -1,7 +1,7 @@
 import { auth, db } from "./firebase-config.js";
 import { startCms } from "./cms-admin.js?v=8";
 import { startAnalytics } from "./analytics-admin.js?v=1";
-import { startInvitationAdmin } from "./invitation-admin.js?v=14";
+import { startInvitationAdmin } from "./invitation-admin.js?v=15";
 import {
   GoogleAuthProvider,
   onAuthStateChanged,
