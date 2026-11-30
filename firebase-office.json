@@ -1,0 +1,15 @@
+{
+  "functions": [
+    {
+      "source": "private-office-functions",
+      "codebase": "private-office",
+      "runtime": "nodejs22",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "*-debug.log",
+        "test/**"
+      ]
+    }
+  ]
+}
