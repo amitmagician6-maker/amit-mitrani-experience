@@ -13,4 +13,4 @@ const handle=createOfficeHandler({
  saveHistory:async h=>{await runs.set({payload:JSON.stringify(h)});},
  runMessage,History,publicOffice
 });
-export const officeApi=onRequest({region:"me-west1",cors:["https://amitgic.co.il","https://www.amitgic.co.il"],timeoutSeconds:120,memory:"256MiB",maxInstances:1,concurrency:1},handle);
+export const officeApi=onRequest({region:"me-west1",invoker:"public",cors:["https://amitgic.co.il","https://www.amitgic.co.il"],timeoutSeconds:120,memory:"256MiB",maxInstances:1,concurrency:1},handle);
