@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="he" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>בקשות להזמנה | עמית מיטרני</title><link rel="stylesheet" href="assets/ai-invitation-lab.css?v=3"><link rel="stylesheet" href="assets/morning-settings.css?v=1"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>בקשות להזמנה | עמית מיטרני</title><link rel="stylesheet" href="assets/ai-invitation-lab.css?v=4"><link rel="stylesheet" href="assets/morning-settings.css?v=1"></head>
 <body>
   <header class="lab-header"><a class="brand" href="admin.html"><span>AM</span><strong>עמית מיטרני</strong><small>מערכת ניהול</small></a><div class="header-actions"><a class="back" href="morning-settings.html">Morning ותשלומים</a><a class="back" href="admin.html">חזרה לאדמין</a></div></header>
   <main class="lab-shell">
@@ -9,10 +9,20 @@
       <div class="lab-intro"><span>ניסוי סגור</span><h1>בקשות להזמנה</h1><p>הלקוחה ממלאת פרטים בקישור אישי. הבקשה מגיעה לכאן בלבד — שום הזמנה אינה נוצרת ללא אישור שלך.</p></div>
       <section class="lab-card create-link"><div><h2>קישור חדש ללקוחה</h2><p>הקישור תקף לבקשה אחת ול־14 ימים. הוא אינו מאפשר צפייה בהזמנות או באישורי הגעה.</p></div><button class="primary" id="create-request-link" type="button">יצירת קישור למילוי פרטים</button></section>
       <section class="lab-card request-link-result" id="request-link-result" hidden></section>
-      <section class="requests"><div class="section-head"><div><span>בקשות שהתקבלו</span><h2>ממתינות לבדיקה שלך</h2></div><button class="secondary" id="refresh-requests" type="button">רענון</button></div><div class="request-list" id="request-list"><p class="empty">טוען בקשות…</p></div></section>
-      <aside class="safety-note"><strong>מה נשמר כאן?</strong><p>כל בקשה והתמונות שלה נשמרות באזור נפרד מההזמנות. בשלב הניסוי אין כפתור שמייצר הזמנה, כדי שלא תהיה פגיעה במערכת שעובדת היום.</p></aside>
+      <section class="requests">
+        <div class="section-head">
+          <h2 id="requests-title">בקשות שהתקבלו</h2>
+          <div class="request-toolbar">
+            <button class="secondary" id="toggle-request-archive" type="button" aria-pressed="false">ארכיון</button>
+            <button class="secondary" id="refresh-requests" type="button">רענון</button>
+          </div>
+        </div>
+        <div id="request-action-status" role="status"></div>
+        <div class="request-list" id="request-list"><p class="empty">טוען בקשות…</p></div>
+      </section>
+      <aside class="safety-note"><strong>מה נשמר כאן?</strong><p>הבקשות והתמונות המקוריות נשמרות בנפרד מההזמנות שפורסמו. אפשר להעביר בקשה שטופלה לארכיון ולהחזיר אותה בכל עת.</p></aside>
     </section>
   </main>
-  <script type="module" src="assets/ai-invitation-lab.js?v=4"></script>
+  <script type="module" src="assets/ai-invitation-lab.js?v=5"></script>
 </body>
 </html>
