@@ -1,7 +1,7 @@
 import { auth,db,storage } from "./firebase-config.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
-import { collection,doc,onSnapshot,serverTimestamp,setDoc,updateDoc } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
-import { getDownloadURL,ref } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-storage.js";
+import { collection,deleteDoc,doc,getDocFromServer,onSnapshot,serverTimestamp,setDoc } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+import { deleteObject,getDownloadURL,listAll,ref } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-storage.js";
 
 const ADMIN="amitmagician6@gmail.com",$=selector=>document.querySelector(selector),safe=value=>String(value||"").trim();
 const hash=async value=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value.toUpperCase())))).map(x=>x.toString(16).padStart(2,"0")).join("");
@@ -10,14 +10,14 @@ const lab=$("#lab"),locked=$("#lab-locked"),linkButton=$("#create-request-link")
 const date=value=>value?.toDate?new Intl.DateTimeFormat("he-IL",{dateStyle:"medium",timeStyle:"short"}).format(value.toDate()):"";
 const escape=value=>safe(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[char]));
 
-const archiveToggle=$("#toggle-request-archive"), requestStatus=$("#request-action-status");
-let requests=[], showArchived=false, renderVersion=0, stopListening;
+const requestStatus=$("#request-action-status");
+const deletingRequests=new Set();
+let requests=[], renderVersion=0, stopListening;
 
 const render=async()=>{
   const version=++renderVersion;
-  const items=requests.filter(item=>Boolean(item.archived)===showArchived);
-  if(!items.length){list.innerHTML=`<p class="empty">${showArchived?"אין בקשות בארכיון.":"אין בקשות להצגה."}</p>`;return}
-  const cards=await Promise.all(items.map(async item=>{
+  if(!requests.length){list.innerHTML='<p class="empty">אין בקשות להצגה.</p>';return}
+  const cards=await Promise.all(requests.map(async item=>{
     const children=Array.isArray(item.children)?item.children:[],images=Array.isArray(item.images)?item.images:[];
     const thumbs=await Promise.all(images.slice(0,4).map(async image=>{try{const url=await getDownloadURL(ref(storage,image.path));return /^image\/(heic|heif)$/.test(image.contentType||"")?`<a class="heic-file" href="${url}" target="_blank" rel="noopener">פתיחת תמונת iPhone</a>`:`<img src="${url}" alt="תמונה שנשלחה בבקשה">`}catch{return ""}}));
     const originals=await Promise.all(images.map(async(image,index)=>{if(!image.originalPath)return "";try{return `<a class="draft-action original-download" href="${await getDownloadURL(ref(storage,image.originalPath))}" target="_blank" rel="noopener">הורדת מקור ${index+1}</a>`}catch{return ""}}));
@@ -25,7 +25,7 @@ const render=async()=>{
     const address=[item.street,item.houseNumber,item.city].filter(Boolean).join(" ");
     const isPublished=item.status==="published";
     const action=isPublished
-      ? `<span class="request-complete">הזמנה נוצרה</span><button type="button" class="secondary" data-archive-request="${escape(item.id)}">${item.archived?"החזרה לרשימה":"הסרת בקשה מהרשימה"}</button>`
+      ? `<span class="request-complete">הזמנה נוצרה</span><button type="button" class="secondary" data-delete-request="${escape(item.id)}" ${deletingRequests.has(item.id)?"disabled":""}>מחיקת בקשה</button>`
       : `<a class="draft-action" href="digital-invitation.html?request=${encodeURIComponent(item.id)}">יצירת טיוטת הזמנה</a>`;
     return `<article class="request-item"><div><strong>${escape(names)}</strong><p>${escape(item.eventDate)} · ${escape(item.eventTime)} · ${escape(item.style||"ללא סגנון")}</p><small><b>כתובת:</b> ${escape(address)}${item.venueType?` — ${escape(item.venueType)}`:""}${item.venueDetails?`, ${escape(item.venueDetails)}`:""}</small><small><b>איש קשר:</b> ${escape(item.contactName)} · ${escape(item.contactPhone)}</small>${thumbs.some(Boolean)?`<div class="request-images">${thumbs.join("")}</div>`:""}${originals.some(Boolean)?`<div class="request-actions">${originals.join(" ")}</div>`:""}<div class="request-actions request-workflow">${action}</div></div><small>${date(item.createdAt)||"חדש"}<br>${images.length} תמונות</small></article>`;
   }));
@@ -36,30 +36,33 @@ const listen=()=>onSnapshot(collection(db,"invitationRequests"),snapshot=>{
   render();
 },error=>{console.error(error);++renderVersion;list.innerHTML='<p class="empty">לא הצלחנו לטעון את הבקשות.</p>'});
 
-archiveToggle.addEventListener("click",()=>{
-  showArchived=!showArchived;
-  archiveToggle.setAttribute("aria-pressed",String(showArchived));
-  $("#requests-title").textContent=showArchived?"ארכיון בקשות":"בקשות שהתקבלו";
-  requestStatus.textContent="";
-  list.innerHTML='<p class="empty">טוען בקשות…</p>';
-  render();
-});
-
 list.addEventListener("click",async event=>{
-  const button=event.target.closest("[data-archive-request]");
-  const item=requests.find(request=>request.id===button?.dataset.archiveRequest);
-  if(!button||item?.status!=="published"||Boolean(item.archived)!==showArchived)return;
-  const archived=!item.archived;
+  const button=event.target.closest("[data-delete-request]");
+  const item=requests.find(request=>request.id===button?.dataset.deleteRequest);
+  if(!item||item.status!=="published"||deletingRequests.size||!/^[A-Za-z0-9]{20}$/.test(item.id))return;
+  if(!confirm("למחוק לצמיתות את הבקשה ואת התמונות המקוריות שלה? ההזמנה שפורסמה ואישורי ההגעה יישארו פעילים."))return;
+  deletingRequests.add(item.id);
   button.disabled=true;
-  requestStatus.textContent="";
+  requestStatus.textContent="מוחק את הבקשה ואת התמונות שלה…";
   try{
-    await updateDoc(doc(db,"invitationRequests",item.id),{archived});
-    requestStatus.textContent=archived?"הבקשה הועברה לארכיון.":"הבקשה הוחזרה לרשימה.";
+    const requestRef=doc(db,"invitationRequests",item.id);
+    const current=await getDocFromServer(requestRef);
+    if(current.data()?.status!=="published")throw new Error("Request is not published");
+    const {items}=await listAll(ref(storage,`invitation-request-media/${item.id}`));
+    const results=await Promise.allSettled(items.map(async file=>{
+      try{await deleteObject(file)}catch(error){if(error.code!=="storage/object-not-found")throw error}
+    }));
+    const failed=results.find(result=>result.status==="rejected");
+    if(failed)throw failed.reason;
+    await deleteDoc(requestRef);
+    requestStatus.textContent="הבקשה והתמונות שלה נמחקו.";
   }catch(error){
     console.error(error);
-    requestStatus.textContent="לא הצלחנו לעדכן את הבקשה. נסו שוב.";
+    requestStatus.textContent="המחיקה לא הושלמה. אפשר לנסות שוב.";
   }finally{
+    deletingRequests.delete(item.id);
     button.disabled=false;
+    render();
   }
 });
 
