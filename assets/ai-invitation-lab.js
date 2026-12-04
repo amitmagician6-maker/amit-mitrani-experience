@@ -25,9 +25,10 @@ const render=async()=>{
     const address=[item.street,item.houseNumber,item.city].filter(Boolean).join(" ");
     const isPublished=item.status==="published";
     const action=isPublished
-      ? `<span class="request-complete">הזמנה נוצרה</span><button type="button" class="secondary" data-delete-request="${escape(item.id)}" ${deletingRequests.has(item.id)?"disabled":""}>מחיקת בקשה</button>`
+      ? '<span class="request-complete">הזמנה נוצרה</span>'
       : `<a class="draft-action" href="digital-invitation.html?request=${encodeURIComponent(item.id)}">יצירת טיוטת הזמנה</a>`;
-    return `<article class="request-item"><div><strong>${escape(names)}</strong><p>${escape(item.eventDate)} · ${escape(item.eventTime)} · ${escape(item.style||"ללא סגנון")}</p><small><b>כתובת:</b> ${escape(address)}${item.venueType?` — ${escape(item.venueType)}`:""}${item.venueDetails?`, ${escape(item.venueDetails)}`:""}</small><small><b>איש קשר:</b> ${escape(item.contactName)} · ${escape(item.contactPhone)}</small>${thumbs.some(Boolean)?`<div class="request-images">${thumbs.join("")}</div>`:""}${originals.some(Boolean)?`<div class="request-actions">${originals.join(" ")}</div>`:""}<div class="request-actions request-workflow">${action}</div></div><small>${date(item.createdAt)||"חדש"}<br>${images.length} תמונות</small></article>`;
+    const deleteButton=`<button type="button" class="secondary" data-delete-request="${escape(item.id)}" ${deletingRequests.has(item.id)?"disabled":""}>מחיקת בקשה</button>`;
+    return `<article class="request-item"><div><strong>${escape(names)}</strong><p>${escape(item.eventDate)} · ${escape(item.eventTime)} · ${escape(item.style||"ללא סגנון")}</p><small><b>כתובת:</b> ${escape(address)}${item.venueType?` — ${escape(item.venueType)}`:""}${item.venueDetails?`, ${escape(item.venueDetails)}`:""}</small><small><b>איש קשר:</b> ${escape(item.contactName)} · ${escape(item.contactPhone)}</small>${thumbs.some(Boolean)?`<div class="request-images">${thumbs.join("")}</div>`:""}${originals.some(Boolean)?`<div class="request-actions">${originals.join(" ")}</div>`:""}<div class="request-actions request-workflow">${action}${deleteButton}</div></div><small>${date(item.createdAt)||"חדש"}<br>${images.length} תמונות</small></article>`;
   }));
   if(version===renderVersion)list.innerHTML=cards.join("");
 };
@@ -39,15 +40,15 @@ const listen=()=>onSnapshot(collection(db,"invitationRequests"),snapshot=>{
 list.addEventListener("click",async event=>{
   const button=event.target.closest("[data-delete-request]");
   const item=requests.find(request=>request.id===button?.dataset.deleteRequest);
-  if(!item||item.status!=="published"||deletingRequests.size||!/^[A-Za-z0-9]{20}$/.test(item.id))return;
-  if(!confirm("למחוק לצמיתות את הבקשה ואת התמונות המקוריות שלה? ההזמנה שפורסמה ואישורי ההגעה יישארו פעילים."))return;
+  if(!item||deletingRequests.size||!/^[A-Za-z0-9]{20}$/.test(item.id))return;
+  if(!confirm("למחוק לצמיתות את הבקשה ואת התמונות שהועלו אליה? אם פורסמה ממנה הזמנה, ההזמנה ואישורי ההגעה יישארו פעילים."))return;
   deletingRequests.add(item.id);
   button.disabled=true;
   requestStatus.textContent="מוחק את הבקשה ואת התמונות שלה…";
   try{
     const requestRef=doc(db,"invitationRequests",item.id);
     const current=await getDocFromServer(requestRef);
-    if(current.data()?.status!=="published")throw new Error("Request is not published");
+    if(!current.exists())throw new Error("Request no longer exists");
     const {items}=await listAll(ref(storage,`invitation-request-media/${item.id}`));
     const results=await Promise.allSettled(items.map(async file=>{
       try{await deleteObject(file)}catch(error){if(error.code!=="storage/object-not-found")throw error}
