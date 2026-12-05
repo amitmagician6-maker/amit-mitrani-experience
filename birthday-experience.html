@@ -93,6 +93,9 @@ body { background: #09090f; }
 .bd-contrast :is(p,small,strong,.bd-origin,.bd-time,.bd-amount,.bd-eyebrow,.bd-count,.bd-stars){color:#fff!important}
 .bd-contrast a{color:#ffdf65!important}.bd-contrast .bd-cta a{color:#000!important}
 .bd-highlight a{text-decoration:underline!important;outline:2px solid currentColor;outline-offset:2px}
+.bd-track{overflow-anchor:none}
+.bd-video-shell{position:relative;background:#09090f;color-scheme:dark}
+.bd-film--player .bd-video-shell .bd-video-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;background:#09090f}
 </style><link rel="canonical" href="https://amitgic.co.il/birthday-experience.html"><meta property="og:url" content="https://amitgic.co.il/birthday-experience.html"><meta property="og:title" content="יום הולדת עם עמית מיטרני | Magic Man"><meta property="og:type" content="website"><link rel="preconnect" href="https://www.youtube-nocookie.com"><link rel="preconnect" href="https://i.ytimg.com" crossorigin><meta property="og:image" content="https://www.amitgic.co.il/assets/show-photos-2026/kids-show-social-1200x630.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -129,12 +132,6 @@ body { background: #09090f; }
 <div class="bd-cta"><a href="https://wa.me/972523416151?text=%D7%94%D7%99%D7%99%20%D7%A2%D7%9E%D7%99%D7%AA%2C%20%D7%A8%D7%90%D7%99%D7%AA%D7%99%20%D7%90%D7%AA%20%D7%93%D7%A3%20%D7%99%D7%95%D7%9D%20%D7%94%D7%94%D7%95%D7%9C%D7%93%D7%AA%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%94%D7%AA%D7%A7%D7%93%D7%9D%20%D7%95%D7%9C%D7%91%D7%93%D7%95%D7%A7%20%D7%96%D7%9E%D7%99%D7%A0%D7%95%D7%AA%20%D7%9C%D7%AA%D7%90%D7%A8%D7%99%D7%9A%20%D7%A9%D7%9C%D7%A0%D7%95%20%F0%9F%8E%A9" target="_blank" rel="noopener noreferrer">בדיקת זמינות עם עמית בוואטסאפ</a></div>
 </div>
 <script>
-document.querySelectorAll('.bd-car').forEach(function(car){var el=car.querySelector('.bd-track'),kids=Array.prototype.slice.call(el.children),dots=car.querySelectorAll('.bd-dots span'),cnt=car.querySelector('.bd-count'),prev=car.querySelector('.bd-prev'),next=car.querySelector('.bd-next'),n=kids.length,i=0;
-function ui(){dots.forEach(function(d,k){d.className=k===i?'on':''});cnt.textContent=(i+1)+' מתוך '+n;prev.disabled=i===0;next.disabled=i===n-1}
-function on(){var c=el.getBoundingClientRect(),best=0,bd=1e9;kids.forEach(function(k,idx){var d=Math.abs((k.getBoundingClientRect().left+k.getBoundingClientRect().right-c.left-c.right)/2);if(d<bd){bd=d;best=idx}});i=best;ui()}
-function go(idx){var k=kids[idx];if(!k)return;el.scrollTo({left:el.scrollLeft+((k.getBoundingClientRect().left+k.getBoundingClientRect().right-el.getBoundingClientRect().left-el.getBoundingClientRect().right)/2),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}
-el.addEventListener('scroll',on,{passive:true});prev.addEventListener('click',function(){go(i-1)});next.addEventListener('click',function(){go(i+1)});el.addEventListener('keydown',function(e){if(e.target!==el)return;var to={ArrowLeft:i+1,ArrowRight:i-1,Home:0,End:n-1}[e.key];if(to!==undefined){e.preventDefault();go(to)}});ui()});
-
 document.querySelectorAll('.bd-film[href*="youtube.com/watch"]').forEach(function(link){
 
  var id=new URL(link.href).searchParams.get('v'); if(!/^[\w-]{11}$/.test(id))return;
@@ -143,8 +140,27 @@ document.querySelectorAll('.bd-film[href*="youtube.com/watch"]').forEach(functio
  frame.loading=slide && !slide.previousElementSibling?'eager':'lazy'; frame.src='https://www.youtube-nocookie.com/embed/'+id+'?playsinline=1&rel=0'; var card=document.createElement('div');
  card.className=link.className+' bd-film--player';
  var caption=link.querySelector('.bd-cap');
- card.append(frame,caption);
+ var media=document.createElement('div');
+ media.className='bd-video-shell';
+ var poster=link.querySelector('img');
+ poster.alt='';poster.setAttribute('aria-hidden','true');poster.className='bd-video-cover';
+ frame.addEventListener('load',function(){setTimeout(function(){poster.remove()},180)},{once:true});
+ media.append(frame,poster);card.append(media,caption);
  link.replaceWith(card);
+});
+document.querySelectorAll('.bd-car').forEach(function(car){
+ const track=car.querySelector('.bd-track'), slides=[...track.children], dots=[...car.querySelectorAll('.bd-dots span')];
+ const prev=car.querySelector('.bd-prev'), next=car.querySelector('.bd-next'), count=car.querySelector('.bd-count');
+ let current=0;
+ function show(i){current=i;dots.forEach((dot,j)=>dot.classList.toggle('on',j===i));count.textContent=(i+1)+' מתוך '+slides.length;prev.disabled=i===0;next.disabled=i===slides.length-1}
+ function offset(slide){const a=track.getBoundingClientRect(),b=slide.getBoundingClientRect();return (b.left+b.right-a.left-a.right)/2}
+ function go(i){i=Math.max(0,Math.min(slides.length-1,i));track.scrollTo({left:track.scrollLeft+offset(slides[i]),behavior:'instant'});show(i)}
+ function sync(){let best=0;slides.forEach((slide,i)=>{if(Math.abs(offset(slide))<Math.abs(offset(slides[best])))best=i});show(best)}
+ track.addEventListener('scroll',sync,{passive:true});
+ prev.addEventListener('click',()=>go(current-1));next.addEventListener('click',()=>go(current+1));
+ track.addEventListener('keydown',e=>{if(e.target!==track)return;const pos={ArrowRight:current-1,ArrowLeft:current+1,Home:0,End:slides.length-1}[e.key];if(pos!==undefined){e.preventDefault();go(pos)}});
+ go(0);
+ window.addEventListener('pageshow',()=>requestAnimationFrame(()=>go(0)));
 });
 const a11y=document.querySelector('#bd-a11y'), root=document.querySelector('.bd');
 document.querySelector('.bd-a11y-open').onclick=()=>a11y.showModal();
