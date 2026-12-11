@@ -11,8 +11,38 @@ const copy={companies:{eyebrow:'אירועים עסקיים בפעולה',title:
 const contexts={'shows-for-companies.html':'companies','mentalist-adult-parties.html':'adults','magician-bar-bat-mitzvah.html':'mitzvah','magician-brit-brita.html':'brit'},pageContext=contexts[location.pathname.split('/').pop()];
 if(!document.querySelector('[data-adult-video-stories]')){const legacy=document.querySelector('.experience');if(legacy){const oldSection=legacy.closest('section'),section=document.createElement('section'),shell=document.createElement('div'),mount=document.createElement('div');shell.className='shell';mount.dataset.adultVideoStories='';mount.dataset.context=pageContext||'adults';shell.appendChild(mount);section.appendChild(shell);if(pageContext==='adults')document.querySelector('.hero')?.after(section);else if(pageContext==='companies')document.querySelector('#answers')?.after(section);else oldSection.before(section);oldSection.hidden=true}}
 if(pageContext==='companies')document.querySelectorAll('.more-media').forEach(element=>element.hidden=true);
-document.querySelectorAll('[data-adult-video-stories]').forEach(root=>{const text=copy[root.dataset.context]||copy.adults;let active=0;root.className='adult-video-stories';root.innerHTML=`<div class="adult-video-stories__head"><div class="adult-video-stories__eyebrow">${text.eyebrow}</div><h2>${text.title}</h2><p class="adult-video-stories__intro">${text.intro}</p></div><div class="adult-video-stories__layout"><div class="adult-video-stories__meta"><div aria-live="polite"><div class="adult-video-stories__count"></div><h3 class="adult-video-stories__title"></h3></div><div class="adult-video-stories__actions"><button class="adult-video-stories__arrow" type="button" data-prev>הקודם</button><button class="adult-video-stories__arrow" type="button" data-next>הבא</button></div><div class="adult-video-stories__nav" role="group" aria-label="בחירה מתוך שבעה סרטונים"></div></div><div class="adult-video-stories__player"></div></div>`;
-const player=root.querySelector('.adult-video-stories__player'),nav=root.querySelector('.adult-video-stories__nav'),count=root.querySelector('.adult-video-stories__count'),title=root.querySelector('.adult-video-stories__title');videos.forEach((video,index)=>{const button=document.createElement('button');button.className='adult-video-stories__item';button.type='button';button.setAttribute('aria-label',video.title);button.innerHTML=`<img class="adult-video-stories__thumb" src="${video.thumb}" alt="" loading="lazy" width="92" height="52">`;button.addEventListener('click',()=>show(index));nav.appendChild(button)});const buttons=[...nav.children];
+document.querySelectorAll('[data-adult-video-stories]').forEach(root=>{const text=copy[root.dataset.context]||copy.adults;let active=0;root.className='adult-video-stories';root.innerHTML=`<div class="adult-video-stories__head"><div class="adult-video-stories__eyebrow">${text.eyebrow}</div><h2>${text.title}</h2><p class="adult-video-stories__intro">${text.intro}</p></div><div class="adult-video-stories__layout"><div class="adult-video-stories__meta"><div aria-live="polite"><div class="adult-video-stories__count"></div><h3 class="adult-video-stories__title"></h3></div><div class="adult-video-stories__actions"><button class="adult-video-stories__arrow" type="button" data-prev aria-label="הסרטון הקודם">→ הקודם</button><button class="adult-video-stories__arrow" type="button" data-next aria-label="הסרטון הבא">הבא ←</button></div><p style="margin:8px 0 0">← החליקו על הסרטון כדי לדפדף →</p></div><div class="adult-video-stories__player"></div></div>`;
+const player=root.querySelector('.adult-video-stories__player'),count=root.querySelector('.adult-video-stories__count'),title=root.querySelector('.adult-video-stories__title');
 function renderPoster(video){player.innerHTML=`<button class="adult-video-stories__play" type="button" aria-label="הפעלת הסרטון המלא: ${video.title}"><img src="${video.poster}" alt="" width="430" height="661"></button><a class="adult-video-stories__fallback" href="https://www.youtube.com/watch?v=${video.id}" target="_blank" rel="noopener">לצפייה בסרטון המלא ב-YouTube</a>`;player.querySelector('.adult-video-stories__play').addEventListener('click',event=>{const iframe=document.createElement('iframe');iframe.src=`https://www.youtube-nocookie.com/embed/${video.id}?rel=0&autoplay=1`;iframe.title=video.title;iframe.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';iframe.allowFullscreen=true;iframe.referrerPolicy='strict-origin-when-cross-origin';event.currentTarget.replaceWith(iframe);iframe.focus()},{once:true})}
-function show(index, reveal=true){active=(index+videos.length)%videos.length;const video=videos[active];renderPoster(video);count.textContent=`סרטון ${active+1} מתוך ${videos.length}`;title.textContent=video.title;buttons.forEach((button,i)=>button.setAttribute('aria-current',String(i===active)));if(reveal){const selected=buttons[active],bounds=nav.getBoundingClientRect(),item=selected.getBoundingClientRect();if(item.left<bounds.left||item.right>bounds.right)nav.scrollBy(item.left-bounds.left,0);}if(reveal&&matchMedia("(max-width:820px)").matches){const top=player.getBoundingClientRect().top;if(top<100||top>window.innerHeight-140)window.scrollBy(0,top-100)}}root.querySelector('[data-prev]').addEventListener('click',()=>show(active-1));root.querySelector('[data-next]').addEventListener('click',()=>show(active+1));show(0,false)});
+function show(index){
+  active=(index+videos.length)%videos.length;
+  const video=videos[active];
+  renderPoster(video);
+  count.textContent=`סרטון ${active+1} מתוך ${videos.length}`;
+  title.textContent=video.title;
+}
+let touchStart;
+let suppressClickUntil=0;
+player.style.touchAction='pan-y pinch-zoom';
+player.addEventListener('touchstart',event=>{
+  const touch=event.touches[0];
+  touchStart=event.touches.length===1?{x:touch.clientX,y:touch.clientY}:null;
+},{passive:true});
+player.addEventListener('touchcancel',()=>{touchStart=null},{passive:true});
+player.addEventListener('touchend',event=>{
+  if(!touchStart)return;
+  const touch=event.changedTouches[0];
+  const x=touch.clientX-touchStart.x,y=touch.clientY-touchStart.y;
+  touchStart=null;
+  if(Math.abs(x)<45||Math.abs(x)<Math.abs(y)*1.5)return;
+  suppressClickUntil=Date.now()+450;
+  show(active+(x<0?1:-1));
+},{passive:true});
+player.addEventListener('click',event=>{
+  if(event.detail!==0&&Date.now()<suppressClickUntil){event.preventDefault();event.stopImmediatePropagation()}
+},true);
+root.querySelector('[data-prev]').addEventListener('click',()=>show(active-1));
+root.querySelector('[data-next]').addEventListener('click',()=>show(active+1));
+show(0);
+});
 })();
