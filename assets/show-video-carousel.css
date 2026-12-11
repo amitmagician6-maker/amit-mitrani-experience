@@ -1,0 +1,22 @@
+.show-video-track.show-video-track {
+  direction: rtl;
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 4px 7% 10px;
+}
+.show-video-track > * { flex: 0 0 100%; min-width: 0; scroll-snap-align: center; }
+.show-video-track:focus-visible, .show-video-controls button:focus-visible { outline: 2px solid #edc069; }
+.show-video-controls { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: center; margin-top: 10px; }
+.show-video-controls button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #edc069; background: #17131f; color: #fff; font: inherit; cursor: pointer; }
+.show-video-controls button:disabled { opacity: .4; cursor: default; }
+.show-video-dots { display: flex; flex: 0 0 100%; justify-content: center; gap: 7px; }
+.show-video-dots span { width: 7px; height: 7px; border-radius: 50%; background: #9a93a3; }
+.show-video-dots .active { background: #edc069; }
+.adult-video-stories .show-video-track { width: min(100%, 300px); margin-inline: auto; }
+.adult-video-stories .show-video-track .adult-video-stories__player { width: 100%; margin: 0; }
+.show-video-slide h3 { margin: 8px 0 0; font-size: 1rem; text-align: center; }
+.video-recommendations .show-video-track { max-width: 550px; margin-inline: auto; }
+@media (max-width: 820px) { .adult-video-stories .show-video-track { width: min(100%, 245px); } }
