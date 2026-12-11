@@ -1,0 +1,56 @@
+/* Public show pages: preserve the content hierarchy and simplify its presentation. */
+.stage-refresh {
+  background: #100d16;
+  background-image: radial-gradient(ellipse at 22% 2%, #30203a 0, transparent 34rem);
+}
+.stage-refresh main > .hero {
+  min-height: 0;
+  gap: clamp(24px, 5vw, 72px);
+  padding-block: clamp(30px, 6vw, 86px);
+}
+.stage-refresh main > .hero h1 {
+  max-inline-size: 15ch;
+  font-size: clamp(2.25rem, 5.7vw, 5rem);
+  line-height: 1.02;
+  letter-spacing: -.035em;
+}
+.stage-refresh main > .hero p { max-inline-size: 46ch; line-height: 1.65; }
+.stage-refresh main > .hero .hero-actions { gap: 10px 16px; align-items: center; }
+.stage-refresh main > .hero .hero-actions .btn:not(.btn-gold) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  text-decoration: underline;
+  text-underline-offset: .24em;
+}
+.stage-refresh main > .hero .btn:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.stage-refresh main > .hero .hero-photo { inset: 0; border-radius: 20px; }
+.stage-refresh main > .hero .hero-media { min-height: clamp(300px, 39vw, 530px); }
+.stage-refresh main > .hero .hero-note {
+  inset: auto 0 0;
+  width: auto;
+  padding: 26px 20px 16px;
+  border: 0;
+  border-radius: 0 0 20px 20px;
+  background: linear-gradient(transparent, rgba(11, 8, 17, .96) 48%);
+  box-shadow: none;
+}
+.stage-refresh main > .hero .hero-note p { margin-block: .25rem 0; }
+.stage-refresh main > .hero .hero-video {
+  padding: 0;
+  border-radius: 20px;
+  background: #14101c;
+}
+.stage-refresh main > .trustbar { background: transparent; }
+.stage-refresh .trust-items { min-height: 0; padding-block: 12px; }
+.stage-refresh .portal-grid { gap: 12px; }
+.stage-refresh .portal-card { min-height: 0; border-radius: 16px; box-shadow: none; }
+@media (max-width: 760px) {
+  .stage-refresh main > .hero { gap: 20px; padding-block: 24px 30px; }
+  .stage-refresh main > .hero h1 { max-inline-size: none; font-size: clamp(2.1rem, 8.5vw, 3.25rem); }
+  .stage-refresh main > .hero .hero-media { order: 0; min-height: 0; aspect-ratio: 4 / 3; }
+  .stage-refresh main > .hero .hero-actions { margin-top: 16px; }
+  .stage-refresh main > .hero .hero-actions .btn { min-height: 44px; white-space: normal; }
+  .stage-refresh main > .hero .hero-proof { margin-top: 12px; font-size: .8125rem; gap: 8px 12px; }
+  .stage-refresh main > .hero .hero-note { padding: 22px 14px 12px; }
+}
