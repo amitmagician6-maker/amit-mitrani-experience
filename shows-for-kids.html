@@ -174,6 +174,10 @@
     #review-gallery .review-track { align-items:flex-start; }
     #review-gallery .review-slide figcaption { display:block; min-height:0; border:0; background:none; }
     #review-gallery .review-slide figcaption::after { content:none; }
+    #review-gallery .review-slide[data-review-preview] { min-height:240px; }
+    #review-gallery [data-review-preview] blockquote { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden; min-height:6.6em; }
+    #review-gallery [data-review-preview].review-expanded blockquote { display:block; overflow:visible; min-height:0; }
+    #review-gallery .review-read-more { margin-top:8px; padding:7px 12px; }
     .review-slide:hover { transform:translateY(-4px); border-color:rgba(237,192,105,.48); box-shadow:0 24px 58px rgba(0,0,0,.4); }
     .review-slide a:hover img,.review-slide a:focus-visible img { filter:brightness(1.035) contrast(1.02); }
     .review-slide a:focus-visible { outline:3px solid var(--gold); outline-offset:-3px; }
@@ -579,6 +583,29 @@
       const slides = [...carousel.querySelectorAll("[data-review-slide]")];
       const status = carousel.querySelector("[data-review-status]");
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      slides.forEach((slide, index) => {
+        const quote = slide.querySelector("blockquote");
+        if (!quote) return;
+        slide.setAttribute("data-review-preview", "");
+        quote.id = `kids-google-review-${index + 1}`;
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "btn review-read-more";
+        toggle.setAttribute("aria-controls", quote.id);
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.textContent = "המשך קריאה";
+        const updateToggle = () => {
+          toggle.hidden = !slide.classList.contains("review-expanded") && quote.scrollHeight <= quote.clientHeight + 1;
+        };
+        toggle.addEventListener("click", () => {
+          const expanded = slide.classList.toggle("review-expanded");
+          toggle.setAttribute("aria-expanded", String(expanded));
+          toggle.textContent = expanded ? "הצג פחות" : "המשך קריאה";
+        });
+        slide.append(toggle);
+        updateToggle();
+        if ("ResizeObserver" in window) new ResizeObserver(updateToggle).observe(quote);
+      });
       let activeIndex = 0;
       const showSlide = nextIndex => {
         activeIndex = (nextIndex + slides.length) % slides.length;
