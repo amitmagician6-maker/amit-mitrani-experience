@@ -3007,22 +3007,6 @@
     desktopNavigationQuery.addEventListener?.("change", syncMobileMenuWithViewport);
 
   </script>
-  <script>
-    (() => {
-      let loaded = false;
-      const loadSharedTools = () => {
-        if (loaded) return;
-        loaded = true;
-        const script = document.createElement("script");
-        script.src = "assets/share.js?v=5";
-        script.async = true;
-        document.body.append(script);
-      };
-      document.addEventListener("pointerdown", (event) => {
-        if (event.target.closest("footer, .mobile-menu, [data-site-a11y-open]")) loadSharedTools();
-      }, { capture: true, passive: true });
-      window.addEventListener("load", () => window.setTimeout(loadSharedTools, 4000), { once: true });
-    })();
-  </script>
+  <script src="assets/share.js?v=5" defer></script>
 </body>
 </html>
