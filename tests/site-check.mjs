@@ -105,7 +105,12 @@ for (const url of indexedUrls) {
   assert.match(html, /<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">/, `${relative}: explicit preview-friendly index directive is required`);
   const isLocalLandingPage = relative.startsWith("magician-mentalist-");
   if (!isLocalLandingPage) {
-    for (const language of ["he", "en", "fr", "ru", "x-default"]) {
+    // The pricing guide exists in Hebrew only, so it correctly carries
+    // he + x-default hreflang and no en/fr/ru alternates.
+    const hreflangLanguages = relative === "guide-magician-pricing.html"
+      ? ["he", "x-default"]
+      : ["he", "en", "fr", "ru", "x-default"];
+    for (const language of hreflangLanguages) {
       assert.match(html, new RegExp(`hreflang="${language}"`, "i"), `${relative}: missing ${language} hreflang`);
     }
     for (const field of ["og:url", "og:image:alt", "og:site_name", "twitter:card", "twitter:title", "twitter:description", "twitter:image", "twitter:image:alt"]) {
