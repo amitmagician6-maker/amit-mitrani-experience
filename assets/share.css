@@ -427,9 +427,9 @@ details.mobile-nav > summary:focus-visible {
   }
 }
 
-/* Accessibility icon — clean gold line icon, no blue emoji tile.
-   Replaces the ♿ emoji rendering with a universal-access figure drawn
-   as an SVG mask in the site gold, same 44px header height. */
+/* Accessibility icon — recognizable wheelchair symbol, no blue emoji tile.
+   The international wheelchair pictogram drawn as an SVG mask in the
+   site gold, same 44px header height as the other header buttons. */
 body header .nav-accessibility {
   display: inline-grid !important;
   place-items: center !important;
@@ -444,13 +444,13 @@ body header .nav-accessibility:focus-visible {
 }
 body header .nav-accessibility-icon {
   display: block !important;
-  width: 23px !important;
-  height: 23px !important;
+  width: 26px !important;
+  height: 26px !important;
   font-size: 0 !important;
   line-height: 0 !important;
   color: transparent !important;
   filter: none !important;
   background: #edc069;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='4.6' r='2.1' fill='%23000' stroke='none'/%3E%3Cpath d='M3.5 9.2h17'/%3E%3Cpath d='M12 9.2v5.1'/%3E%3Cpath d='M12 14.3 8.8 20.5'/%3E%3Cpath d='M12 14.3l3.2 6.2'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='4.6' r='2.1' fill='%23000' stroke='none'/%3E%3Cpath d='M3.5 9.2h17'/%3E%3Cpath d='M12 9.2v5.1'/%3E%3Cpath d='M12 14.3 8.8 20.5'/%3E%3Cpath d='M12 14.3l3.2 6.2'/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%271.75%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2714.2%27%20cy%3D%273.5%27%20r%3D%271.85%27%20fill%3D%27%23000%27%20stroke%3D%27none%27%2F%3E%3Cpath%20d%3D%27M13.8%206.6%2012.9%2011.6h4.7l2%205.2%27%2F%3E%3Cpath%20d%3D%27M13.4%208.6l3.5%201.8%27%2F%3E%3Cpath%20d%3D%27M13.4%2012.05A5.6%205.6%200%201%201%207.39%2012.31%27%2F%3E%3Ccircle%20cx%3D%2719.9%27%20cy%3D%2719.6%27%20r%3D%271.5%27%20stroke-width%3D%271.35%27%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%271.75%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2714.2%27%20cy%3D%273.5%27%20r%3D%271.85%27%20fill%3D%27%23000%27%20stroke%3D%27none%27%2F%3E%3Cpath%20d%3D%27M13.8%206.6%2012.9%2011.6h4.7l2%205.2%27%2F%3E%3Cpath%20d%3D%27M13.4%208.6l3.5%201.8%27%2F%3E%3Cpath%20d%3D%27M13.4%2012.05A5.6%205.6%200%201%201%207.39%2012.31%27%2F%3E%3Ccircle%20cx%3D%2719.9%27%20cy%3D%2719.6%27%20r%3D%271.5%27%20stroke-width%3D%271.35%27%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
 }
