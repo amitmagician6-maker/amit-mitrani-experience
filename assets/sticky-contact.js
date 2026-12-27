@@ -2,8 +2,8 @@
   if (document.querySelector(".sticky-contact")) return;
   const lang = (document.documentElement.lang || "he").split("-")[0];
   const labels = {
-    he: { wa: "וואטסאפ לעמית", call: "חיוג 052-341-6151", aria: "יצירת קשר מהירה" },
-    en: { wa: "WhatsApp Amit", call: "Call +972-52-341-6151", aria: "Quick contact" },
+    he: { wa: "וואטסאפ לעמית", call: "052-341-6151", aria: "יצירת קשר מהירה" },
+    en: { wa: "WhatsApp Amit", call: "+972-52-341-6151", aria: "Quick contact" },
     fr: { wa: "WhatsApp", call: "Appeler", aria: "Contact rapide" },
     ru: { wa: "WhatsApp", call: "Позвонить", aria: "Быстрый контакт" }
   }[lang] || { wa: "WhatsApp", call: "Call", aria: "Quick contact" };

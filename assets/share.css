@@ -346,3 +346,83 @@ details.mobile-nav > summary:focus-visible {
     height: 20px;
   }
 }
+
+/* Header polish — uniform mobile header across marketing pages.
+   Fixes the generic <details> card styling leaking onto the hamburger
+   (double box) and aligns logo / availability / accessibility / menu. */
+@media (max-width: 760px) {
+  body header nav {
+    min-height: 64px !important;
+    gap: 8px !important;
+    align-items: center !important;
+  }
+  body header .brand {
+    font-size: 19px !important;
+    white-space: nowrap;
+  }
+  body header .nav-links,
+  body header .nav-tools {
+    gap: 8px !important;
+    align-items: center !important;
+  }
+  body header .nav-links a:not(.btn) {
+    display: none !important;
+  }
+  body header .btn,
+  body header button[data-commerce-open] {
+    height: 44px !important;
+    min-height: 44px !important;
+    padding: 0 14px !important;
+    border-radius: 12px !important;
+    font-size: 14px !important;
+    white-space: nowrap;
+  }
+  body header .nav-accessibility {
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    padding: 0 !important;
+    border-radius: 12px !important;
+  }
+  body header .nav-accessibility-label {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+  }
+  body header .nav-accessibility-icon {
+    font-size: 20px !important;
+    line-height: 1 !important;
+    filter: grayscale(1) brightness(1.9) contrast(1.1);
+  }
+  body header details.mobile-nav {
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+  }
+  body header details.mobile-nav > summary,
+  body header button.mobile-menu {
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: grid !important;
+    place-items: center !important;
+    border: 1px solid rgba(255, 255, 255, .14) !important;
+    border-radius: 12px !important;
+    background: rgba(255, 255, 255, .055) !important;
+    font-size: 21px !important;
+    line-height: 1 !important;
+    list-style: none;
+  }
+  body header details.mobile-nav > summary::-webkit-details-marker {
+    display: none;
+  }
+}
