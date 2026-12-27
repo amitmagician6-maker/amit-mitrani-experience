@@ -346,3 +346,114 @@ details.mobile-nav > summary:focus-visible {
     height: 20px;
   }
 }
+
+/* Header polish — uniform mobile header across marketing pages.
+   Fixes the generic <details> card styling leaking onto the hamburger
+   (double box) and aligns logo / availability / accessibility / menu. */
+@media (max-width: 760px) {
+  body header nav {
+    min-height: 64px !important;
+    gap: 8px !important;
+    align-items: center !important;
+  }
+  body header .brand {
+    font-size: 19px !important;
+    white-space: nowrap;
+  }
+  body header .nav-links,
+  body header .nav-tools {
+    gap: 8px !important;
+    align-items: center !important;
+  }
+  body header .nav-links a:not(.btn) {
+    display: none !important;
+  }
+  body header .btn,
+  body header button[data-commerce-open] {
+    height: 44px !important;
+    min-height: 44px !important;
+    padding: 0 14px !important;
+    border-radius: 12px !important;
+    font-size: 14px !important;
+    white-space: nowrap;
+  }
+  body header .nav-accessibility {
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    padding: 0 !important;
+    border-radius: 12px !important;
+  }
+  body header .nav-accessibility-label {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+  }
+  body header .nav-accessibility-icon {
+    font-size: 20px !important;
+    line-height: 1 !important;
+    filter: grayscale(1) brightness(1.9) contrast(1.1);
+  }
+  body header details.mobile-nav {
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+  }
+  body header details.mobile-nav > summary,
+  body header button.mobile-menu {
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: grid !important;
+    place-items: center !important;
+    border: 1px solid rgba(255, 255, 255, .14) !important;
+    border-radius: 12px !important;
+    background: rgba(255, 255, 255, .055) !important;
+    font-size: 21px !important;
+    line-height: 1 !important;
+    list-style: none;
+  }
+  body header details.mobile-nav > summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+/* Accessibility icon — recognizable wheelchair symbol, no blue emoji tile.
+   The international wheelchair pictogram drawn as an SVG mask in the
+   site gold, same 44px header height as the other header buttons. */
+body header .nav-accessibility {
+  box-sizing: border-box !important;
+  flex: 0 0 auto !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  border: 1px solid rgba(237, 192, 105, .38) !important;
+  background: rgba(255, 255, 255, .055) !important;
+  color: #edc069 !important;
+}
+body header .nav-accessibility:hover,
+body header .nav-accessibility:focus-visible {
+  border-color: rgba(237, 192, 105, .75) !important;
+  background: rgba(237, 192, 105, .12) !important;
+}
+body header .nav-accessibility-icon {
+  display: block !important;
+  width: 27px !important;
+  height: 27px !important;
+  margin: auto !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  color: transparent !important;
+  filter: none !important;
+  background: #edc069;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2713.6%27%20cy%3D%273.5%27%20r%3D%271.85%27%20fill%3D%27%23000%27%20stroke%3D%27none%27%2F%3E%3Cpath%20d%3D%27M13%206%2012%2011.7%27%20stroke-width%3D%272.2%27%2F%3E%3Cpath%20d%3D%27M12.7%208%2015.4%209.7%2014.6%2012.6%27%20stroke-width%3D%271.75%27%2F%3E%3Cpath%20d%3D%27M12%2011.7%2016.6%2012.3%2018.4%2016.9%2020%2016.9%27%20stroke-width%3D%272.1%27%2F%3E%3Cpath%20d%3D%27M5.61%2012.89%20A5.6%205.6%200%201%200%2014.79%2012.89%27%20stroke-width%3D%271.9%27%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2713.6%27%20cy%3D%273.5%27%20r%3D%271.85%27%20fill%3D%27%23000%27%20stroke%3D%27none%27%2F%3E%3Cpath%20d%3D%27M13%206%2012%2011.7%27%20stroke-width%3D%272.2%27%2F%3E%3Cpath%20d%3D%27M12.7%208%2015.4%209.7%2014.6%2012.6%27%20stroke-width%3D%271.75%27%2F%3E%3Cpath%20d%3D%27M12%2011.7%2016.6%2012.3%2018.4%2016.9%2020%2016.9%27%20stroke-width%3D%272.1%27%2F%3E%3Cpath%20d%3D%27M5.61%2012.89%20A5.6%205.6%200%201%200%2014.79%2012.89%27%20stroke-width%3D%271.9%27%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+}
