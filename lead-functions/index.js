@@ -147,7 +147,9 @@ export const notifyAmitOfLead = onDocumentCreated({
 
 export const buildInvitationManagementView = onDocumentCreated({
   document: "invitationManagementRequests/{requestId}",
-  region: "me-west1"
+  region: "me-west1",
+  // Keep one warm instance so a client's RSVP list never waits on a cold start.
+  minInstances: 1
 }, async (event) => {
   const request = event.data?.data() || {};
   const invitationId = String(request.invitationId || "");
@@ -158,7 +160,12 @@ export const buildInvitationManagementView = onDocumentCreated({
   }
   try {
     const invitationRef = db.collection("invitations").doc(invitationId);
-    const invitationSnap = await invitationRef.get();
+    // Fetch responses in parallel with the invitation; they are only returned
+    // after the token check below passes, exactly as before.
+    const [invitationSnap, responsesSnap] = await Promise.all([
+      invitationRef.get(),
+      invitationRef.collection("responses").orderBy("createdAt", "desc").get()
+    ]);
     if (!invitationSnap.exists) { await requestRef.set({ status: "denied", token: FieldValue.delete(), processedAt: FieldValue.serverTimestamp() }, { merge: true }); return; }
     const invitation = invitationSnap.data();
     const actual = Buffer.from(createHash("sha256").update(token.toUpperCase()).digest("hex"));
@@ -197,7 +204,6 @@ export const buildInvitationManagementView = onDocumentCreated({
       await invitationRef.set(update, { merge: true });
       currentInvitation = { ...invitation, ...update };
     }
-    const responsesSnap = await invitationRef.collection("responses").orderBy("createdAt", "desc").get();
     const responses = responsesSnap.docs.map((entry) => {
       const item = entry.data();
       return { guestName: text(item.guestName, ""), guardianPhone: text(item.guardianPhone, ""), response: item.response, guestCount: Number(item.guestCount || 0), note: text(item.note, "") };
