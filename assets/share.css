@@ -457,3 +457,142 @@ body header .nav-accessibility-icon {
   -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2713.6%27%20cy%3D%273.5%27%20r%3D%271.85%27%20fill%3D%27%23000%27%20stroke%3D%27none%27%2F%3E%3Cpath%20d%3D%27M13%206%2012%2011.7%27%20stroke-width%3D%272.2%27%2F%3E%3Cpath%20d%3D%27M12.7%208%2015.4%209.7%2014.6%2012.6%27%20stroke-width%3D%271.75%27%2F%3E%3Cpath%20d%3D%27M12%2011.7%2016.6%2012.3%2018.4%2016.9%2020%2016.9%27%20stroke-width%3D%272.1%27%2F%3E%3Cpath%20d%3D%27M5.61%2012.89%20A5.6%205.6%200%201%200%2014.79%2012.89%27%20stroke-width%3D%271.9%27%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2713.6%27%20cy%3D%273.5%27%20r%3D%271.85%27%20fill%3D%27%23000%27%20stroke%3D%27none%27%2F%3E%3Cpath%20d%3D%27M13%206%2012%2011.7%27%20stroke-width%3D%272.2%27%2F%3E%3Cpath%20d%3D%27M12.7%208%2015.4%209.7%2014.6%2012.6%27%20stroke-width%3D%271.75%27%2F%3E%3Cpath%20d%3D%27M12%2011.7%2016.6%2012.3%2018.4%2016.9%2020%2016.9%27%20stroke-width%3D%272.1%27%2F%3E%3Cpath%20d%3D%27M5.61%2012.89%20A5.6%205.6%200%201%200%2014.79%2012.89%27%20stroke-width%3D%271.9%27%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
 }
+/* Regression fix: hamburger panel links + floating all-pages button.
+   The header polish above hides .nav-links links on mobile, which also
+   hid the links inside the opened homepage menu. The stage-refresh
+   pages also moved .page-share to static at the page bottom, so the
+   floating "all pages" button disappeared from view. */
+@media (max-width: 760px) {
+  body header { z-index: 100 !important; }
+  body header button.mobile-menu,
+  body header details.mobile-nav > summary {
+    position: relative !important;
+    z-index: 101 !important;
+    pointer-events: auto !important;
+    cursor: pointer !important;
+  }
+  body header .nav-links.mobile-open {
+    position: fixed !important;
+    top: 72px !important;
+    right: 12px !important;
+    left: 12px !important;
+    z-index: 100 !important;
+    display: grid !important;
+    padding: 10px !important;
+    border: 1px solid rgba(255,255,255,.14) !important;
+    border-radius: 17px !important;
+    background: rgba(17,17,25,.98) !important;
+    box-shadow: 0 22px 50px rgba(0,0,0,.55) !important;
+  }
+  body header .nav-links.mobile-open a:not(.btn) {
+    display: block !important;
+    padding: 13px 14px !important;
+    border-bottom: 1px solid rgba(255,255,255,.12) !important;
+    color: #fff !important;
+  }
+  body header details.mobile-nav[open] .mobile-nav-panel {
+    position: fixed !important;
+    top: 72px !important;
+    right: 12px !important;
+    left: 12px !important;
+    z-index: 100 !important;
+    display: grid !important;
+    width: auto !important;
+    max-height: calc(100dvh - 160px) !important;
+    overflow: auto !important;
+    padding: 10px !important;
+    border: 1px solid rgba(255,255,255,.14) !important;
+    border-radius: 17px !important;
+    background: rgba(17,17,25,.98) !important;
+    box-shadow: 0 22px 50px rgba(0,0,0,.55) !important;
+  }
+  body.stage-refresh > .page-share,
+  body > .page-share {
+    position: fixed !important;
+    right: max(12px, env(safe-area-inset-right)) !important;
+    bottom: max(84px, calc(env(safe-area-inset-bottom) + 20px)) !important;
+    z-index: 95 !important;
+    display: grid !important;
+    justify-items: end !important;
+    margin: 0 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+}
+
+/* Floating actions — quiet glass, always reachable.
+   "All pages" and "Share" stay fixed above the call/WhatsApp bar on
+   every page, but as small translucent dark-glass pills so they do not
+   cover content. They become fully opaque on hover, focus or press. */
+.page-share__buttons {
+  gap: 7px;
+}
+.page-share__trigger,
+.page-share__directory {
+  min-height: 46px;
+  padding: 0 15px;
+  border: 1px solid rgba(237, 192, 105, .42);
+  border-radius: 999px;
+  background: rgba(17, 15, 25, .62);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .28);
+  font-size: 13px;
+  font-weight: 850;
+  opacity: .88;
+  transition: opacity .18s ease, background-color .18s ease,
+    border-color .18s ease, transform .18s ease;
+}
+.page-share__trigger {
+  min-width: 0;
+  color: #edc069;
+}
+.page-share__directory {
+  color: #f8f5ff;
+}
+.page-share__trigger:hover,
+.page-share__trigger:focus-visible,
+.page-share__trigger:active,
+.page-share__directory:hover,
+.page-share__directory:focus-visible,
+.page-share__directory:active,
+.page-share:focus-within .page-share__trigger,
+.page-share:focus-within .page-share__directory {
+  opacity: 1;
+  color: #fff;
+  border-color: rgba(237, 192, 105, .85);
+  background: rgba(17, 15, 25, .94);
+  transform: translateY(-1px);
+}
+@media (max-width: 680px) {
+  .page-share__trigger,
+  .page-share__directory {
+    min-height: 44px;
+    padding: 0 13px;
+    font-size: 12.5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-share__trigger,
+  .page-share__directory {
+    transition: none;
+  }
+}
+
+/* Floating actions stay together as one adjacent pair in the same
+   spot (fixed at the right, above the call/WhatsApp bar), per Amit:
+   only their positions within the pair are swapped. "All pages"
+   takes the right-hand spot where "Share" was, and "Share" sits
+   immediately to its left where "All pages" was. The explicit
+   direction and order keep that physical arrangement identical on
+   RTL and LTR pages, and the share panel opens above the pair. */
+.page-share__buttons {
+  direction: ltr;
+  margin-left: auto;
+}
+.page-share__trigger {
+  order: 1;
+}
+.page-share__directory {
+  order: 2;
+}
