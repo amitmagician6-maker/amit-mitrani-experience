@@ -1,13 +1,12 @@
 import { initializeApp } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
 import { FieldValue, Timestamp, getFirestore } from "firebase-admin/firestore";
-import { getStorage } from "firebase-admin/storage";
-import { SecretManagerServiceClient } from "@google-cloud/secret-manager";
 import { defineSecret } from "firebase-functions/params";
 import { onDocumentCreated } from "firebase-functions/v2/firestore";
 import { onRequest } from "firebase-functions/v2/https";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import nodemailer from "nodemailer";
+// Heavy modules (auth, storage, secret manager, nodemailer) are imported
+// lazily inside the functions that need them, so a cold start of the RSVP
+// management view does not load them. No paid warm instance is used.
 
 initializeApp();
 const db = getFirestore();
@@ -15,7 +14,6 @@ const AMIT_EMAIL = "amitmagician6@gmail.com";
 const SMTP_PASSWORD = defineSecret("AMIT_SMTP_PASSWORD");
 const MORNING_API_KEY = defineSecret("MORNING_API_KEY");
 const MORNING_API_SECRET = defineSecret("MORNING_API_SECRET");
-const secretManager = new SecretManagerServiceClient();
 const DEFAULT_PAYMENT_LINKS = {
   payboxUrl: "https://links.payboxapp.com/eu0yWwH4WUb",
   bitUrl: "https://www.bitpay.co.il/app/me/72D7DFAB-5910-CEE5-7C10-2C94FF5BB45A6F9B"
@@ -33,6 +31,7 @@ const escapeHtml = (value) => text(value).replace(/[&<>"']/g, (character) => ({
 const requireAdmin = async (request) => {
   const match = String(request.headers.authorization || "").match(/^Bearer\s+(.+)$/i);
   if (!match) throw new Error("unauthorized");
+  const { getAuth } = await import("firebase-admin/auth");
   const decoded = await getAuth().verifyIdToken(match[1]);
   if (String(decoded.email || "").toLowerCase() !== AMIT_EMAIL) throw new Error("forbidden");
   return decoded;
@@ -107,6 +106,7 @@ export const notifyAmitOfLead = onDocumentCreated({
   });
   if (!claimed) return;
 
+  const { default: nodemailer } = await import("nodemailer");
   const transporter = nodemailer.createTransport({
     host: "smtp.gmail.com",
     port: 465,
@@ -147,9 +147,7 @@ export const notifyAmitOfLead = onDocumentCreated({
 
 export const buildInvitationManagementView = onDocumentCreated({
   document: "invitationManagementRequests/{requestId}",
-  region: "me-west1",
-  // Keep one warm instance so a client's RSVP list never waits on a cold start.
-  minInstances: 1
+  region: "me-west1"
 }, async (event) => {
   const request = event.data?.data() || {};
   const invitationId = String(request.invitationId || "");
@@ -213,6 +211,46 @@ export const buildInvitationManagementView = onDocumentCreated({
   } catch (error) {
     console.error("buildInvitationManagementView failed", error);
     await requestRef.set({ status: "error", token: FieldValue.delete(), processedAt: FieldValue.serverTimestamp() }, { merge: true });
+  }
+});
+
+// Read-only fast path for the client's personal RSVP link: same token check
+// and same response shape as buildInvitationManagementView, but one HTTPS
+// request instead of a request document + Firestore trigger + listener.
+// It writes nothing and returns responses only after the token check passes.
+export const getInvitationManagementView = onRequest({
+  region: "me-west1",
+  cors: ["https://amitgic.co.il", "https://www.amitgic.co.il"]
+}, async (request, response) => {
+  if (request.method !== "POST") { response.status(405).json({ status: "error" }); return; }
+  const invitationId = String(request.body?.invitationId || "");
+  const token = String(request.body?.token || "");
+  if (!/^[A-Za-z0-9_-]{10,80}$/.test(invitationId) || !/^[A-Za-z0-9_-]{40,80}$/.test(token)) {
+    response.status(403).json({ status: "denied" }); return;
+  }
+  try {
+    const invitationRef = db.collection("invitations").doc(invitationId);
+    const [invitationSnap, responsesSnap] = await Promise.all([
+      invitationRef.get(),
+      invitationRef.collection("responses").orderBy("createdAt", "desc").get()
+    ]);
+    if (!invitationSnap.exists) { response.status(403).json({ status: "denied" }); return; }
+    const invitation = invitationSnap.data();
+    const actual = Buffer.from(createHash("sha256").update(token.toUpperCase()).digest("hex"));
+    const expected = Buffer.from(String(invitation.managementTokenHash || ""));
+    if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) {
+      response.status(403).json({ status: "denied" }); return;
+    }
+    const responses = responsesSnap.docs.map((entry) => {
+      const item = entry.data();
+      return { guestName: text(item.guestName, ""), guardianPhone: text(item.guardianPhone, ""), response: item.response, guestCount: Number(item.guestCount || 0), note: text(item.note, "") };
+    });
+    const publicInvitation = { name: invitation.name, celebrants: invitation.celebrants || [], firstName: invitation.firstName || "", age: invitation.age || "", gender: invitation.gender || "", secondName: invitation.secondName || "", secondAge: invitation.secondAge || "", secondGender: invitation.secondGender || "", messageMode: invitation.messageMode || "custom", eventDate: invitation.eventDate, eventTime: invitation.eventTime, venueName: invitation.venueName || "", address: invitation.address || "", location: invitation.location || "", message: invitation.message || "", theme: invitation.theme || "magic", photoData: invitation.photoData || "", clientCanEdit: invitation.clientCanEdit === true, contacts: invitation.contacts || [], wazeEnabled: invitation.wazeEnabled === true, pizzaCalculatorEnabled: invitation.pizzaCalculatorEnabled === true };
+    response.set("Cache-Control", "no-store");
+    response.status(200).json({ status: "ready", invitation: publicInvitation, responses });
+  } catch (error) {
+    console.error("getInvitationManagementView failed", error);
+    response.status(500).json({ status: "error" });
   }
 });
 
@@ -302,8 +340,8 @@ export const submitInvitationRequest = onRequest({ region: "me-west1", cors: tru
       const originalExtension = originalContentType === "image/png" ? "png" : originalContentType === "image/webp" ? "webp" : originalContentType === "image/heic" ? "heic" : originalContentType === "image/heif" ? "heif" : "jpg";
       if (!/^image\/(jpeg|png|webp|heic|heif)$/.test(originalContentType) || !/^[A-Za-z0-9+/=]+$/.test(originalData) || originalData.length > 14000000) throw new Error("original-image");
       const originalPath = `invitation-request-media/${requestRef.id}/original-${index}.${originalExtension}`;
-      await getStorage().bucket().file(path).save(Buffer.from(encoded, "base64"), { metadata: { contentType } });
-      await getStorage().bucket().file(originalPath).save(Buffer.from(originalData, "base64"), { metadata: { contentType: originalContentType } });
+      await (await import("firebase-admin/storage")).getStorage().bucket().file(path).save(Buffer.from(encoded, "base64"), { metadata: { contentType } });
+      await (await import("firebase-admin/storage")).getStorage().bucket().file(originalPath).save(Buffer.from(originalData, "base64"), { metadata: { contentType: originalContentType } });
       storedImages.push({ path, childIndex, contentType, name: text(image.name, "תמונה").slice(0, 100), originalPath, originalContentType, originalName });
     }
     await db.runTransaction(async transaction => {
@@ -333,6 +371,8 @@ export const configureMorningSecrets = onRequest({
     if (apiKey.length < 12 || apiKey.length > 512 || apiSecret.length < 12 || apiSecret.length > 512) {
       response.status(400).json({ message: "פרטי Morning אינם מלאים" }); return;
     }
+    const { SecretManagerServiceClient } = await import("@google-cloud/secret-manager");
+    const secretManager = new SecretManagerServiceClient();
     const projectId = process.env.GCLOUD_PROJECT || "amit-mitrani-crm";
     await Promise.all([
       secretManager.addSecretVersion({ parent: `projects/${projectId}/secrets/MORNING_API_KEY`, payload: { data: Buffer.from(apiKey) } }),
