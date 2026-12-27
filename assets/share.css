@@ -519,3 +519,62 @@ body header .nav-accessibility-icon {
     pointer-events: auto !important;
   }
 }
+
+/* Floating actions — quiet glass, always reachable.
+   "All pages" and "Share" stay fixed above the call/WhatsApp bar on
+   every page, but as small translucent dark-glass pills so they do not
+   cover content. They become fully opaque on hover, focus or press. */
+.page-share__buttons {
+  gap: 7px;
+}
+.page-share__trigger,
+.page-share__directory {
+  min-height: 46px;
+  padding: 0 15px;
+  border: 1px solid rgba(237, 192, 105, .42);
+  border-radius: 999px;
+  background: rgba(17, 15, 25, .62);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .28);
+  font-size: 13px;
+  font-weight: 850;
+  opacity: .88;
+  transition: opacity .18s ease, background-color .18s ease,
+    border-color .18s ease, transform .18s ease;
+}
+.page-share__trigger {
+  min-width: 0;
+  color: #edc069;
+}
+.page-share__directory {
+  color: #f8f5ff;
+}
+.page-share__trigger:hover,
+.page-share__trigger:focus-visible,
+.page-share__trigger:active,
+.page-share__directory:hover,
+.page-share__directory:focus-visible,
+.page-share__directory:active,
+.page-share:focus-within .page-share__trigger,
+.page-share:focus-within .page-share__directory {
+  opacity: 1;
+  color: #fff;
+  border-color: rgba(237, 192, 105, .85);
+  background: rgba(17, 15, 25, .94);
+  transform: translateY(-1px);
+}
+@media (max-width: 680px) {
+  .page-share__trigger,
+  .page-share__directory {
+    min-height: 44px;
+    padding: 0 13px;
+    font-size: 12.5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-share__trigger,
+  .page-share__directory {
+    transition: none;
+  }
+}
