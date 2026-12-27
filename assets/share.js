@@ -2,10 +2,21 @@
   const scriptBase = document.currentScript?.src
     || [...document.scripts].find((script) => /\/assets\/share\.js(?:$|\?)/.test(script.src))?.src;
   if (scriptBase) {
-    import(new URL("cms-runtime.js?v=4", scriptBase).href).catch((error) => {
-      console.warn("Site content editor runtime could not be loaded.", error);
-      document.documentElement.dataset.cmsError = error?.message || "load-failed";
-    });
+    const loadCmsRuntime = () => {
+      import(new URL("cms-runtime.js?v=4", scriptBase).href).catch((error) => {
+        console.warn("Site content editor runtime could not be loaded.", error);
+        document.documentElement.dataset.cmsError = error?.message || "load-failed";
+      });
+    };
+    const scheduleCmsRuntime = () => {
+      if ("requestIdleCallback" in window) {
+        window.requestIdleCallback(loadCmsRuntime, { timeout: 5000 });
+      } else {
+        window.setTimeout(loadCmsRuntime, 2500);
+      }
+    };
+    if (document.readyState === "complete") scheduleCmsRuntime();
+    else window.addEventListener("load", scheduleCmsRuntime, { once: true });
     let leadCapturePromise;
     const loadLeadCapture = () => {
       leadCapturePromise ||= import(new URL("lead-capture.js?v=5", scriptBase).href).catch((error) => {
