@@ -390,6 +390,7 @@ const fetchPublishedOverrides = async () => {
   try {
     const response = await fetch(url, {
       method: "POST",
+      signal: typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(3500) : undefined,
       headers: { Accept: "application/json", "Content-Type": "application/json" },
       body: JSON.stringify({
         structuredQuery: {
