@@ -15,9 +15,10 @@
   <script>
     const publicInvitationId=new URLSearchParams(location.search).get('id');
     if(publicInvitationId||location.hash.startsWith('#manage='))document.documentElement.classList.add('invitation-loading');
+    if(location.hash.startsWith('#manage='))for(const href of ['https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js','assets/firebase-public-config.js']){const link=document.createElement('link');link.rel='modulepreload';link.href=href;document.head.append(link)}
     if(publicInvitationId&&/^[A-Za-z0-9_-]{10,80}$/.test(publicInvitationId))window.invitationRead=fetch('https://firestore.googleapis.com/v1/projects/amit-mitrani-crm/databases/(default)/documents/invitations/'+encodeURIComponent(publicInvitationId),{signal:AbortSignal.timeout(15000)}).catch(()=>null);
   </script>
-  <link rel="modulepreload" href="assets/invitation.js?v=27"><link rel="modulepreload" href="assets/invitation-guest.js?v=2"><link rel="modulepreload" href="assets/invitation-photo.js?v=2"><link rel="stylesheet" href="assets/invitation.css?v=4">
+  <link rel="modulepreload" href="assets/invitation.js?v=28"><link rel="modulepreload" href="assets/invitation-guest.js?v=2"><link rel="modulepreload" href="assets/invitation-photo.js?v=2"><link rel="stylesheet" href="assets/invitation.css?v=4">
   <link rel="stylesheet" href="assets/invitation-upgrade.css?v=16">
   <style>[hidden]{display:none!important}body{overflow-x:hidden}.details span:has(#guest-address:empty){display:none}</style>
 </head>
@@ -112,6 +113,6 @@
     <h2 id="a11y-title">התאמות נגישות</h2>
     <div class="a11y-grid"><button type="button" data-a11y="contrast" aria-pressed="false">ניגודיות גבוהה</button><button type="button" data-a11y="font" aria-pressed="false">הגדלת טקסט</button><button type="button" data-a11y="links" aria-pressed="false">הדגשת קישורים</button><button type="button" data-a11y="gray" aria-pressed="false">גווני אפור</button><button type="button" data-a11y-reset>איפוס</button><button type="button" data-a11y-close>סגירה</button></div>
   </div>
-  <script type="module" src="assets/invitation.js?v=27"></script>
+  <script type="module" src="assets/invitation.js?v=28"></script>
 </body>
 </html>
