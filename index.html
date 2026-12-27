@@ -1189,6 +1189,12 @@
         transition:none; transform:none !important;
       }
     }
+    @media (hover:none) and (pointer:coarse) and (prefers-reduced-motion:no-preference) {
+      .card-scroll-cue { animation:card-scroll-cue .52s ease-out; }
+      @keyframes card-scroll-cue {
+        40% { transform:translateY(-2px); box-shadow:inset 0 0 0 1px var(--gold); filter:brightness(1.12); }
+      }
+    }
   </style>
 <!-- social-cards --><meta property="og:site_name" content="Amit Mitrani"><meta name="twitter:title" content="עמית מיטרני, הקסם מתחיל עוד לפני המופע"><meta name="twitter:description" content="מופעי קסמים ואמנות חושים לילדים, למשפחות, לחברות ולארגונים, עם התאמה ויצירת קשר ישירה."><meta name="twitter:image" content="https://amitgic.co.il/assets/optimized/hero-amit-1200.webp"><meta name="twitter:image:alt" content="הקסם מתחיל עוד לפני המופע"><link rel="stylesheet" href="assets/stage-refresh.css?v=1">
 </head>
@@ -2955,6 +2961,19 @@
       action.textContent = type === "course" ? "לעמוד הקורסים" : type === "service" ? "לעמוד המופע" : type === "tool" ? "לעמוד המוצרים והקורסים" : "לעמוד השירות העסקי";
       card.appendChild(action);
     });
+    if ("IntersectionObserver" in window && matchMedia("(hover:none) and (pointer:coarse) and (prefers-reduced-motion:no-preference)").matches) {
+      window.addEventListener("scroll", () => {
+        const observer = new IntersectionObserver(entries => {
+          entries.forEach(({ target, isIntersecting }) => {
+            if (!isIntersecting) return;
+            observer.unobserve(target);
+            target.classList.add("card-scroll-cue");
+            target.addEventListener("animationend", () => target.classList.remove("card-scroll-cue"), { once:true });
+          });
+        }, { threshold:0.45 });
+        document.querySelectorAll("#main-content :is(a.service-card, .portal-card:has(> a), article:has(> .card-cta), a.visual-card, button.media-action, .trust-items > a)").forEach(card => observer.observe(card));
+      }, { once:true, passive:true });
+    }
     document.querySelectorAll("[data-world-close]").forEach((item) => item.addEventListener("click", () => closeModal(worldModal)));
     document.querySelector("[data-world-hub]")?.addEventListener("click", () => {
       window.location.href = "magic-courses.html";
