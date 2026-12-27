@@ -579,28 +579,20 @@ body header .nav-accessibility-icon {
   }
 }
 
-/* Floating actions split by side, per Amit: "All pages" stays on the
-   right, "Share" moves to the left, on every page. The share panel
-   opens above the share button on the left. */
+/* Floating actions stay together as one adjacent pair in the same
+   spot (fixed at the right, above the call/WhatsApp bar), per Amit:
+   only their positions within the pair are swapped. "All pages"
+   takes the right-hand spot where "Share" was, and "Share" sits
+   immediately to its left where "All pages" was. The explicit
+   direction and order keep that physical arrangement identical on
+   RTL and LTR pages, and the share panel opens above the pair. */
+.page-share__buttons {
+  direction: ltr;
+  margin-left: auto;
+}
 .page-share__trigger {
-  position: fixed;
-  left: max(18px, env(safe-area-inset-left));
-  bottom: max(92px, calc(env(safe-area-inset-bottom) + 18px));
-  z-index: 95;
+  order: 1;
 }
-.page-share__panel {
-  position: fixed;
-  left: max(18px, env(safe-area-inset-left));
-  bottom: max(148px, calc(env(safe-area-inset-bottom) + 74px));
-  z-index: 96;
-}
-@media (max-width: 760px) {
-  .page-share__trigger {
-    left: max(12px, env(safe-area-inset-left));
-    bottom: max(84px, calc(env(safe-area-inset-bottom) + 20px));
-  }
-  .page-share__panel {
-    left: max(12px, env(safe-area-inset-left));
-    bottom: max(138px, calc(env(safe-area-inset-bottom) + 74px));
-  }
+.page-share__directory {
+  order: 2;
 }
