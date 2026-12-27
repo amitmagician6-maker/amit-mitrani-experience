@@ -6,7 +6,7 @@
   .sticky-contact a{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:0 8px;border-radius:12px;font-weight:800;font-size:15px;line-height:1;text-decoration:none;white-space:nowrap}
   .sticky-contact a span{white-space:nowrap}
   .sticky-contact .sc-wa{background:#1faa55;color:#fff}
-  .sticky-contact .sc-call{background:#edc069;color:#171208;direction:ltr}
-  .sticky-contact svg{width:19px;height:19px;flex:0 0 auto;fill:currentColor}
+  .sticky-contact .sc-call{background:#edc069;color:#171208}
+  .sticky-contact svg{width:21px;height:21px;flex:0 0 auto;fill:currentColor}
 }
 @media (prefers-reduced-motion:reduce){.sticky-contact{backdrop-filter:none}}
