@@ -1136,6 +1136,36 @@
       .magic-home-compact .magic-stage,
       .magic-home-compact .trick-panel { min-height: 0; }
     }
+    #main-content > .section { padding-block: clamp(24px, 5vw, 46px); }
+    .home-extra { margin-block-start: 12px; }
+    .home-extra > summary { cursor:pointer; width:fit-content; padding-block:10px; color:var(--gold); font-weight:700; }
+    .home-extra[open] > summary { margin-block-end:10px; }
+    #main-content .visual-card, #main-content .video-layout > .video-box {
+      display:block; min-height:0; padding:0; align-self:start; background:#17131f;
+    }
+    #main-content .visual-card::after, #main-content .video-layout > .video-box::after { content:none; }
+    #main-content .video-layout > .video-box picture { display:block; position:static; }
+    #main-content .visual-card img, #main-content .video-layout > .video-box img {
+      display:block; position:static; width:100%; height:auto; aspect-ratio:16 / 10;
+      object-fit:cover; object-position:center top; opacity:1;
+    }
+    #main-content .visual-card > span, #main-content .video-layout .video-caption {
+      position:static; display:block; padding:10px 13px;
+    }
+    #main-content .visual-card small { display:block; margin-top:3px; }
+    #main-content .video-caption strong { font-size:1.125rem; }
+    #main-content .video-layout .play { inset:12px auto auto 12px; transform:none; }
+    #main-content .media-ribbon figure { min-height:0; }
+    #main-content .media-ribbon img { display:block; height:auto; aspect-ratio:4 / 3; object-position:center top; }
+    #main-content .media-ribbon figcaption { position:static; border:0; border-radius:0; }
+    [aria-labelledby="local-service-title"] .service-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+    [aria-labelledby="local-service-title"] .service-card { min-height:0; padding:12px 16px; justify-content:center; overflow-wrap:anywhere; }
+    [aria-labelledby="local-service-title"] .service-card strong { font-size:1.0625rem; margin-block:3px; }
+    @media(max-width:760px) {
+      [aria-labelledby="local-service-title"] .service-grid { grid-template-columns:minmax(0,1fr); }
+      #main-content .service-card, #main-content .portal-card { min-height:0; }
+      body.stage-refresh > .page-share { position:static; justify-items:center; margin:12px auto 76px; }
+    }
   </style>
 <!-- social-cards --><meta property="og:site_name" content="Amit Mitrani"><meta name="twitter:title" content="עמית מיטרני, הקסם מתחיל עוד לפני המופע"><meta name="twitter:description" content="מופעי קסמים ואמנות חושים לילדים, למשפחות, לחברות ולארגונים, עם התאמה ויצירת קשר ישירה."><meta name="twitter:image" content="https://amitgic.co.il/assets/optimized/hero-amit-1200.webp"><meta name="twitter:image:alt" content="הקסם מתחיל עוד לפני המופע"><link rel="stylesheet" href="assets/stage-refresh.css?v=1">
 </head>
@@ -1212,11 +1242,11 @@
             <a class="mini-video visual-card visual-mind" href="#magic"><img src="assets/optimized/amit-illusion-portrait-v2.webp" srcset="assets/optimized/amit-illusion-portrait-v2.webp 1200w" sizes="(max-width:700px) 46vw, 250px" alt="עמית מיטרני ברגע של אמנות חושים" loading="lazy" width="1200" height="750"><span><b>אפשר לנסות קסם כבר עכשיו</b><small>לבמה הדיגיטלית של עמית</small></span></a>
           </div>
         </div>
-        <div class="media-ribbon" aria-label="גלריית עמית מיטרני">
+        <details class="home-extra"><summary>תמונות מהמופעים</summary><div class="media-ribbon" aria-label="גלריית עמית מיטרני">
           <figure><img src="assets/mentalism-2026/amit-mentalism-cubes-1200.webp" alt="עמית מיטרני מבצע קסם עם קוביות" loading="lazy" width="1200" height="900"><figcaption>קסמים חזותיים</figcaption></figure>
           <figure><img src="assets/optimized/cubes-amit-1200.webp" alt="עמית מיטרני עם קוביות" loading="lazy" width="1200" height="900"><figcaption>רגעים לכל המשפחה</figcaption></figure>
           <figure><img src="assets/mentalism-2026/amit-mentalism-seated-1200.webp" alt="עמית מיטרני אמן חושים" loading="lazy" width="1200" height="900"><figcaption>אמנות חושים</figcaption></figure>
-        </div>
+        </div></details>
       </div>
     </section>
 
@@ -1245,11 +1275,11 @@
           <div class="academy-badges"><span>מסלולים בתכנון</span><span>ללא רכישה כרגע</span><span>תוכן באישור עמית</span><span>עדכונים בוואטסאפ</span></div>
           <a class="btn btn-gold" href="magic-courses.html">לעמוד לימוד הקסמים</a>
         </div>
-        <div class="course-grid">
+        <details class="home-extra"><summary>אילו מסלולים בתכנון?</summary><div class="course-grid">
           <article class="course-card"><span class="tag">לילדים</span><h3>הקוסם הצעיר</h3><p>כיוון אפשרי למסלול עתידי של יסודות, תרגול והצגה מול קהל, בכפוף לאישור התוכן.</p><b>מסלול בתכנון</b></article>
           <article class="course-card"><span class="tag">לדייטים וחברים</span><h3>לשבור את הקרח</h3><p>כיוון אפשרי למסלול עתידי של קטעים קצרים לשיחה ולמפגש חברתי.</p><b>מסלול בתכנון</b></article>
           <article class="course-card"><span class="tag">להורים ולסבים</span><h3>קסמים למשפחה</h3><p>כיוון אפשרי למסלול עתידי של רעיונות לביצוע בבית ובאירועים משפחתיים.</p><b>מסלול בתכנון</b></article>
-        </div>
+        </div></details>
       </div>
     </section>
 
@@ -1446,13 +1476,13 @@
     <section class="section" id="program">
       <div class="shell">
         <div class="section-head"><div class="kicker">דוגמה למבנה אירוע יום הולדת</div><h2 class="section-title">מההגעה ועד הרגע האחרון</h2><p class="section-copy">דוגמה למבנה יום הולדת שאפשר להתאים לאירוע שלכם.</p></div>
-        <div class="timeline">
+        <details class="home-extra"><summary>לצפייה בשלבי יום ההולדת</summary><div class="timeline">
           <article class="time-card"><em>20 דקות</em><h3>התכנסות וקבלת פנים</h3><p>הגעת הילדים, היכרות והכנה נעימה לתחילת הפעילות.</p></article>
           <article class="time-card"><em>50 דקות</em><h3>המופע המרכזי</h3><p>קסמים, אמנות חושים, הומור ומתנדבים מתוך הקהל.</p></article>
           <article class="time-card"><em>20 דקות</em><h3>הפסקה וטקס עוגה</h3><p>חלוקה מסודרת וטקס חגיגי עם המשפחה.</p></article>
           <article class="time-card"><em>20 דקות</em><h3>ריחוף והעצמה</h3><p>רגע שיא שבו החוגגים מקבלים את מרכז הבמה.</p></article>
           <article class="time-card"><em>10 דקות</em><h3>סיום מתוק</h3><p>סיום מאורגן וחגיגי שמחזיר את הילדים להורים.</p></article>
-        </div>
+        </div></details>
       </div>
     </section>
 
