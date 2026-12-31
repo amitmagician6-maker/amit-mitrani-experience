@@ -18,7 +18,7 @@ const showPhotos=()=>{
   thumbUrls.forEach(url=>URL.revokeObjectURL(url));thumbUrls=[];photoThumbs.innerHTML="";
   photoName.classList.toggle("file-error",Boolean(error));
   if(error){photoName.textContent=error;return}
-  photoName.textContent=!files.length?"לא נבחרה תמונה":files.length===1?`נבחרה תמונה: ${files[0].name}`:`נבחרו ${files.length} תמונות`;
+  photoName.textContent=!files.length?"לא נבחרה תמונה של החוגג/ת":files.length===1?`נבחרה תמונה: ${files[0].name}`:`נבחרו ${files.length} תמונות`;
   files.forEach(file=>{
     if(/^image\/(heic|heif)$/.test(extensionType(file)))return;
     const url=URL.createObjectURL(file);thumbUrls.push(url);
