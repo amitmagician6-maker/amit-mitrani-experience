@@ -316,13 +316,13 @@ export const submitInvitationRequest = onRequest({ region: "me-west1", cors: tru
     name: text(child?.name, "").slice(0, 40), age: Number(child?.age), gender: ["male", "female"].includes(child?.gender) ? child.gender : ""
   })) : [];
   const eventDate = text(body.eventDate, ""), eventTime = text(body.eventTime, ""), style = text(body.style, "").slice(0, 80);
-  const city = text(body.city, "").slice(0, 60), street = text(body.street, "").slice(0, 80), houseNumber = text(body.houseNumber, "").slice(0, 12), venueType = text(body.venueType, "").slice(0, 30), venueDetails = text(body.venueDetails, "").slice(0, 120), contactName = text(body.contactName, "").slice(0, 50), contactPhone = text(body.contactPhone, "").replace(/[^+\d\-() ]/g, "").slice(0, 30);
+  const city = text(body.city, "").slice(0, 60), venueName = text(body.venueName, "").slice(0, 80), notes = text(body.notes, "").slice(0, 300), street = text(body.street, "").slice(0, 80), rawHouseNumber = text(body.houseNumber, "").slice(0, 12), houseNumber = rawHouseNumber === "ללא מספר" ? "" : rawHouseNumber, venueType = text(body.venueType, "").slice(0, 30), venueDetails = text(body.venueDetails, "").slice(0, 120), contactName = text(body.contactName, "").slice(0, 50), contactPhone = text(body.contactPhone, "").replace(/[^+\d\-() ]/g, "").slice(0, 30);
   const images = Array.isArray(body.images) ? body.images.slice(0, 12) : [];
   const photoMode = body.photoMode === "shared" ? "shared" : "individual";
   const hasOnePhotoPerChild = images.length === children.length && images.every((image, index) => Number(image?.childIndex) === index);
   const hasSharedPhotos = images.length >= 1 && images.length <= 8 && images.every(image => image?.childIndex === null || image?.childIndex === undefined);
   const originalPayloadSize = images.reduce((total, image) => total + String(image?.original?.data || "").length, 0);
-  if (!/^[A-Za-z0-9_-]{40,100}$/.test(token) || !children.length || children.some((child) => !child.name || !Number.isInteger(child.age) || child.age < 1 || child.age > 120 || !child.gender) || !/^\d{4}-\d{2}-\d{2}$/.test(eventDate) || !/^\d{2}:\d{2}$/.test(eventTime) || !city || !street || !houseNumber || !venueType || !contactName || contactPhone.length < 7 || originalPayloadSize > 25200000 || (photoMode === "individual" ? !hasOnePhotoPerChild : !hasSharedPhotos)) { response.status(400).json({ message: "יש לצרף תמונות בהתאם לבחירה ופרטים מלאים" }); return; }
+  if (!/^[A-Za-z0-9_-]{40,100}$/.test(token) || !children.length || children.some((child) => !child.name || !Number.isInteger(child.age) || child.age < 1 || child.age > 120 || !child.gender) || !/^\d{4}-\d{2}-\d{2}$/.test(eventDate) || !/^\d{2}:\d{2}$/.test(eventTime) || !city || !(street || venueName) || !venueType || !contactName || contactPhone.length < 7 || originalPayloadSize > 25200000 || (photoMode === "individual" ? !hasOnePhotoPerChild : !hasSharedPhotos)) { response.status(400).json({ message: "יש לצרף תמונות בהתאם לבחירה ופרטים מלאים" }); return; }
   const accessRef = db.collection("invitationRequestAccess").doc(tokenHash);
   try {
     const access = await accessRef.get();
@@ -348,11 +348,58 @@ export const submitInvitationRequest = onRequest({ region: "me-west1", cors: tru
       const fresh = await transaction.get(accessRef), data = fresh.data();
       if (!fresh.exists || data?.active !== true || data?.used === true || data?.expiresAt?.toDate?.() <= new Date()) throw new Error("access");
       transaction.update(accessRef, { used: true, usedAt: FieldValue.serverTimestamp(), requestId: requestRef.id });
-      transaction.set(requestRef, { status: "pending", children, images: storedImages, photoMode, eventDate, eventTime, style, city, street, houseNumber, venueType, venueDetails, contactName, contactPhone, createdAt: FieldValue.serverTimestamp() });
+      transaction.set(requestRef, { status: "pending", children, images: storedImages, photoMode, eventDate, eventTime, style, notes, city, venueName, street, houseNumber, venueType, venueDetails, contactName, contactPhone, createdAt: FieldValue.serverTimestamp() });
     });
     response.status(201).json({ ok: true });
   } catch (error) {
     console.error("submitInvitationRequest failed", error);
+    response.status(400).json({ message: "לא הצלחנו לשלוח את הבקשה. נסו שוב." });
+  }
+});
+
+// Simple chat-like request: the client writes the details freely in one box
+// (like a WhatsApp message) and attaches photos. Same one-time personal link
+// and image storage as submitInvitationRequest; Muse reads the free text
+// from the lab queue and prepares the invitation.
+export const submitSimpleInvitationRequest = onRequest({ region: "me-west1", cors: true }, async (request, response) => {
+  if (request.method !== "POST") { response.status(405).json({ message: "Method not allowed" }); return; }
+  const body = request.body || {};
+  const token = String(body.access || "");
+  const tokenHash = createHash("sha256").update(token.toUpperCase()).digest("hex");
+  const freeText = text(body.freeText, "").slice(0, 2000);
+  const celebrantCount = Number.isInteger(body.celebrantCount) && body.celebrantCount >= 1 && body.celebrantCount <= 5 ? body.celebrantCount : 1;
+  const images = Array.isArray(body.images) ? body.images.slice(0, 8) : [];
+  const originalPayloadSize = images.reduce((total, image) => total + String(image?.original?.data || "").length, 0);
+  if (!/^[A-Za-z0-9_-]{40,100}$/.test(token) || !freeText || !images.length || originalPayloadSize > 25200000) { response.status(400).json({ message: "כתבו את הפרטים וצרפו תמונה" }); return; }
+  const accessRef = db.collection("invitationRequestAccess").doc(tokenHash);
+  try {
+    const access = await accessRef.get();
+    if (!access.exists || access.data()?.active !== true || access.data()?.used === true || access.data()?.expiresAt?.toDate?.() <= new Date()) { response.status(403).json({ message: "הקישור אינו תקין או שכבר נעשה בו שימוש" }); return; }
+    const requestRef = db.collection("invitationRequests").doc();
+    const storedImages = [];
+    for (let index = 0; index < images.length; index += 1) {
+      const image = images[index] || {}, encoded = String(image.data || ""), contentType = String(image.contentType || "");
+      const imageLimit = /^image\/(heic|heif)$/.test(contentType) ? 4200000 : 420000;
+      if (!/^image\/(jpeg|png|webp|heic|heif)$/.test(contentType) || !/^[A-Za-z0-9+/=]+$/.test(encoded) || encoded.length > imageLimit) throw new Error("image");
+      const extension = contentType === "image/png" ? "png" : contentType === "image/webp" ? "webp" : contentType === "image/heic" ? "heic" : contentType === "image/heif" ? "heif" : "jpg";
+      const path = `invitation-request-media/${requestRef.id}/${index}.${extension}`;
+      const original = image.original || {}, originalData = String(original.data || ""), originalContentType = String(original.contentType || ""), originalName = text(original.name, image.name || "תמונה").slice(0, 100);
+      const originalExtension = originalContentType === "image/png" ? "png" : originalContentType === "image/webp" ? "webp" : originalContentType === "image/heic" ? "heic" : originalContentType === "image/heif" ? "heif" : "jpg";
+      if (!/^image\/(jpeg|png|webp|heic|heif)$/.test(originalContentType) || !/^[A-Za-z0-9+/=]+$/.test(originalData) || originalData.length > 14000000) throw new Error("original-image");
+      const originalPath = `invitation-request-media/${requestRef.id}/original-${index}.${originalExtension}`;
+      await (await import("firebase-admin/storage")).getStorage().bucket().file(path).save(Buffer.from(encoded, "base64"), { metadata: { contentType } });
+      await (await import("firebase-admin/storage")).getStorage().bucket().file(originalPath).save(Buffer.from(originalData, "base64"), { metadata: { contentType: originalContentType } });
+      storedImages.push({ path, childIndex: null, contentType, name: text(image.name, "תמונה").slice(0, 100), originalPath, originalContentType, originalName });
+    }
+    await db.runTransaction(async transaction => {
+      const fresh = await transaction.get(accessRef), data = fresh.data();
+      if (!fresh.exists || data?.active !== true || data?.used === true || data?.expiresAt?.toDate?.() <= new Date()) throw new Error("access");
+      transaction.update(accessRef, { used: true, usedAt: FieldValue.serverTimestamp(), requestId: requestRef.id });
+      transaction.set(requestRef, { status: "pending", type: "simple", celebrantCount, freeText, images: storedImages, createdAt: FieldValue.serverTimestamp() });
+    });
+    response.status(201).json({ ok: true });
+  } catch (error) {
+    console.error("submitSimpleInvitationRequest failed", error);
     response.status(400).json({ message: "לא הצלחנו לשלוח את הבקשה. נסו שוב." });
   }
 });
