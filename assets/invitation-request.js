@@ -37,29 +37,33 @@ const showPhotos=()=>{
 photoInput.addEventListener("change",showPhotos);
 const toBase64=file=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||"").split(",")[1]||"");reader.onerror=reader.onabort=reject;reader.readAsDataURL(file)});
 const imageToPayload=async file=>{const originalType=extensionType(file),isHeic=/^image\/(heic|heif)$/.test(originalType);if(!originalType)throw new Error("אפשר לצרף תמונה מסוג JPG, PNG, WEBP או תמונת iPhone.");if(file.size>MAX_ORIGINAL_FILE_BYTES)throw new Error("אחת התמונות גדולה מ־10MB. בחרו תמונה קטנה יותר.");const originalData=await toBase64(file);try{const source=await createImageBitmap(file),scale=Math.min(1,1400/Math.max(source.width,source.height)),canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(source.width*scale));canvas.height=Math.max(1,Math.round(source.height*scale));canvas.getContext("2d").drawImage(source,0,0,canvas.width,canvas.height);let data="",quality=.84;for(let i=0;i<5;i+=1){data=canvas.toDataURL("image/jpeg",quality).split(",")[1];if(data.length<=360000)break;quality-=.12}if(data.length>420000)throw new Error("אחת התמונות גדולה מדי. נסו תמונה אחרת.");return{name:file.name.slice(0,100),contentType:"image/jpeg",data,childIndex:null,original:{name:file.name.slice(0,100),contentType:originalType,data:originalData}}}catch(error){if(!isHeic)throw new Error("לא הצלחנו לפתוח את התמונה. נסו תמונה אחרת.");if(file.size>3*1024*1024)throw new Error("תמונת ה‑iPhone גדולה מדי. בחרו תמונה אחרת או גרסה קטנה יותר.");return{name:file.name.slice(0,100),contentType:originalType,data:originalData,childIndex:null,original:{name:file.name.slice(0,100),contentType:originalType,data:originalData}}}};
-const whatsappUrl=(text,name,phone)=>`https://wa.me/972523416151?text=${encodeURIComponent(`היי עמית, מילאנו את הפרטים להזמנה הדיגיטלית 🎉\nמספר חוגגים: ${celebrantCount()}\n${text}\nאיש קשר: ${name}\nטלפון: ${phone}\nמצרפים כאן את התמונות 👇`)}`;
+const whatsappDetailsUrl=(text,name,phone)=>`https://wa.me/972523416151?text=${encodeURIComponent(`היי עמית, מילאנו את הפרטים להזמנה הדיגיטלית 🎉\nמספר חוגגים: ${celebrantCount()}\n${text}\nאיש קשר: ${name}\nטלפון: ${phone}\nמצרפים כאן את התמונות 👇`)}`;
+const whatsappConfirmUrl=name=>`https://wa.me/972523416151?text=${encodeURIComponent(`היי עמית, מילאנו את הפרטים להזמנה הדיגיטלית 🎉\nאיש קשר: ${name}`)}`;
 const showSuccess=(mode,text,name,phone)=>{
-  const title=$("#done-title"),lead=$("#done-lead"),next=$("#done-next"),button=$("#done-whatsapp");
-  button.href=whatsappUrl(text,name,phone);
+  const title=$("#done-title"),lead=$("#done-lead"),next=$("#done-next"),button=$("#done-whatsapp"),check=document.querySelector(".done-check");
   if(mode==="expired"){
     title.textContent="הקישור האישי פג תוקף";
     lead.textContent="אבל הפרטים שלכם לא אבדו.";
     next.textContent="לחצו לשליחת הודעת וואטסאפ לעמית עם כל הפרטים שמילאתם, וצרפו שם את התמונות, וההזמנה תיכנס להכנה.";
     button.textContent="שליחת הפרטים לעמית בוואטסאפ";
-    button.classList.remove("whatsapp-button-secondary");
+    button.href=whatsappDetailsUrl(text,name,phone);
+    if(check)check.textContent="!";
   }else if(mode==="direct"){
     title.textContent="הפרטים נשלחו! 🎉";
     lead.textContent="ההזמנה הדיגיטלית שלכם כבר בהכנה.";
-    next.textContent="אפשר גם לעדכן את עמית בוואטסאפ:";
-    button.textContent="עדכון עמית בוואטסאפ";
-    button.classList.add("whatsapp-button-secondary");
+    next.textContent="אפשר לשלוח לעמית אישור קצר בוואטסאפ:";
+    button.textContent="אישור לעמית בוואטסאפ";
+    button.href=whatsappConfirmUrl(name);
+    if(check)check.textContent="✓";
   }else{
-    title.textContent="הפרטים נשלחו! 🎉";
-    lead.textContent="ההזמנה הדיגיטלית שלכם כבר בהכנה.";
-    next.textContent="נשאר צעד אחרון קטן: לחצו לשליחת הודעת וואטסאפ לעמית עם כל הפרטים שמילאתם, וצרפו שם את התמונות.";
+    title.textContent="השליחה מכאן לא עברה";
+    lead.textContent="אבל הפרטים שלכם לא אבדו.";
+    next.textContent="לחצו לשליחת הודעת וואטסאפ לעמית עם כל הפרטים שמילאתם, וצרפו שם את התמונות, וההזמנה תיכנס להכנה.";
     button.textContent="שליחת הפרטים לעמית בוואטסאפ";
-    button.classList.remove("whatsapp-button-secondary");
+    button.href=whatsappDetailsUrl(text,name,phone);
+    if(check)check.textContent="!";
   }
+  button.classList.remove("whatsapp-button-secondary");
   $("#request-card").hidden=true;
   $("#request-done").hidden=false;
   window.scrollTo({top:0,behavior:"smooth"});
