@@ -367,6 +367,7 @@ export const submitSimpleInvitationRequest = onRequest({ region: "me-west1", cor
   const token = String(body.access || "");
   const tokenHash = createHash("sha256").update(token.toUpperCase()).digest("hex");
   const freeText = text(body.freeText, "").slice(0, 2000);
+  const celebrantCount = Number.isInteger(body.celebrantCount) && body.celebrantCount >= 1 && body.celebrantCount <= 5 ? body.celebrantCount : 1;
   const images = Array.isArray(body.images) ? body.images.slice(0, 8) : [];
   const originalPayloadSize = images.reduce((total, image) => total + String(image?.original?.data || "").length, 0);
   if (!/^[A-Za-z0-9_-]{40,100}$/.test(token) || !freeText || !images.length || originalPayloadSize > 25200000) { response.status(400).json({ message: "כתבו את הפרטים וצרפו תמונה" }); return; }
@@ -394,7 +395,7 @@ export const submitSimpleInvitationRequest = onRequest({ region: "me-west1", cor
       const fresh = await transaction.get(accessRef), data = fresh.data();
       if (!fresh.exists || data?.active !== true || data?.used === true || data?.expiresAt?.toDate?.() <= new Date()) throw new Error("access");
       transaction.update(accessRef, { used: true, usedAt: FieldValue.serverTimestamp(), requestId: requestRef.id });
-      transaction.set(requestRef, { status: "pending", type: "simple", freeText, images: storedImages, createdAt: FieldValue.serverTimestamp() });
+      transaction.set(requestRef, { status: "pending", type: "simple", celebrantCount, freeText, images: storedImages, createdAt: FieldValue.serverTimestamp() });
     });
     response.status(201).json({ ok: true });
   } catch (error) {

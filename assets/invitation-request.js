@@ -1,8 +1,16 @@
 const $=selector=>document.querySelector(selector);
-const params=new URLSearchParams(location.search),access=params.get("access")||"",form=$("#request-form"),status=$("#request-status"),freeText=$("#free-text"),photoInput=$("#photos"),photoName=$("#photo-name"),photoThumbs=$("#photo-thumbs"),submit=form.querySelector('button[type="submit"]'),fallback=$("#fallback"),fallbackLink=$("#fallback-whatsapp");
+const params=new URLSearchParams(location.search),access=params.get("access")||"",form=$("#request-form"),status=$("#request-status"),freeText=$("#free-text"),photoInput=$("#photos"),photoName=$("#photo-name"),photoThumbs=$("#photo-thumbs"),submit=form.querySelector('button[type="submit"]'),fallback=$("#fallback"),fallbackLink=$("#fallback-whatsapp"),photoHint=$("#photo-hint"),photoLabel=$("#photo-picker-label");
 const MAX_ORIGINAL_FILE_BYTES=10*1024*1024,MAX_ORIGINAL_TOTAL_BYTES=18*1024*1024,MAX_PHOTOS=8;
 const clean=value=>String(value||"").trim();
 const ACCESS_OK=/^[A-Za-z0-9_-]{40,100}$/.test(access);
+const celebrantCount=()=>Math.min(5,Math.max(1,Number(form.querySelector('input[name="celebrantCount"]:checked')?.value)||1));
+const updatePhotoWording=()=>{
+  const multi=celebrantCount()>1;
+  photoHint.textContent=multi?"צרפו תמונה משותפת של כולם יחד, או תמונות נפרדות של כל חוגג/ת, ואנחנו נערוך אותן להזמנה אחת":"צרפו תמונה של החוגג/ת";
+  photoLabel.textContent=multi?"צירוף תמונות של החוגגים":"צירוף תמונה של החוגג/ת";
+  if(!(photoInput.files||[]).length)photoName.textContent=multi?"לא נבחרו תמונות של החוגגים":"לא נבחרה תמונה של החוגג/ת";
+};
+form.querySelectorAll('input[name="celebrantCount"]').forEach(input=>input.addEventListener("change",updatePhotoWording));
 if(!ACCESS_OK){$("#access-warning").hidden=false;$("#chat").hidden=true}
 const extensionType=file=>{const type=String(file.type||"").toLowerCase();if(["image/jpeg","image/png","image/webp","image/heic","image/heif"].includes(type))return type;return /\.(heic|heif)$/i.test(file.name)?"image/heic":""};
 const photoError=files=>{
@@ -18,7 +26,7 @@ const showPhotos=()=>{
   thumbUrls.forEach(url=>URL.revokeObjectURL(url));thumbUrls=[];photoThumbs.innerHTML="";
   photoName.classList.toggle("file-error",Boolean(error));
   if(error){photoName.textContent=error;return}
-  photoName.textContent=!files.length?"לא נבחרה תמונה של החוגג/ת":files.length===1?`נבחרה תמונה: ${files[0].name}`:`נבחרו ${files.length} תמונות`;
+  photoName.textContent=!files.length?(celebrantCount()>1?"לא נבחרו תמונות של החוגגים":"לא נבחרה תמונה של החוגג/ת"):files.length===1?`נבחרה תמונה: ${files[0].name}`:`נבחרו ${files.length} תמונות`;
   files.forEach(file=>{
     if(/^image\/(heic|heif)$/.test(extensionType(file)))return;
     const url=URL.createObjectURL(file);thumbUrls.push(url);
@@ -29,7 +37,7 @@ photoInput.addEventListener("change",showPhotos);
 const toBase64=file=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||"").split(",")[1]||"");reader.onerror=reader.onabort=reject;reader.readAsDataURL(file)});
 const imageToPayload=async file=>{const originalType=extensionType(file),isHeic=/^image\/(heic|heif)$/.test(originalType);if(!originalType)throw new Error("אפשר לצרף תמונה מסוג JPG, PNG, WEBP או תמונת iPhone.");if(file.size>MAX_ORIGINAL_FILE_BYTES)throw new Error("אחת התמונות גדולה מ־10MB. בחרו תמונה קטנה יותר.");const originalData=await toBase64(file);try{const source=await createImageBitmap(file),scale=Math.min(1,1400/Math.max(source.width,source.height)),canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(source.width*scale));canvas.height=Math.max(1,Math.round(source.height*scale));canvas.getContext("2d").drawImage(source,0,0,canvas.width,canvas.height);let data="",quality=.84;for(let i=0;i<5;i+=1){data=canvas.toDataURL("image/jpeg",quality).split(",")[1];if(data.length<=360000)break;quality-=.12}if(data.length>420000)throw new Error("אחת התמונות גדולה מדי. נסו תמונה אחרת.");return{name:file.name.slice(0,100),contentType:"image/jpeg",data,childIndex:null,original:{name:file.name.slice(0,100),contentType:originalType,data:originalData}}}catch(error){if(!isHeic)throw new Error("לא הצלחנו לפתוח את התמונה. נסו תמונה אחרת.");if(file.size>3*1024*1024)throw new Error("תמונת ה‑iPhone גדולה מדי. בחרו תמונה אחרת או גרסה קטנה יותר.");return{name:file.name.slice(0,100),contentType:originalType,data:originalData,childIndex:null,original:{name:file.name.slice(0,100),contentType:originalType,data:originalData}}}};
 const showFallback=text=>{
-  fallbackLink.href=`https://wa.me/972523416151?text=${encodeURIComponent(`היי עמית, אלה הפרטים להזמנה הדיגיטלית:\n${text}\n(מצרף/ת גם תמונה)`)}`;
+  fallbackLink.href=`https://wa.me/972523416151?text=${encodeURIComponent(`היי עמית, אלה הפרטים להזמנה הדיגיטלית:\nמספר חוגגים: ${celebrantCount()}\n${text}\n(מצרף/ת גם תמונות)`)}`;
   fallback.hidden=false;
   fallback.scrollIntoView({behavior:"smooth",block:"center"});
 };
@@ -39,7 +47,7 @@ form.addEventListener("submit",async event=>{
   const text=clean(freeText.value).slice(0,2000),files=[...(photoInput.files||[])];
   fallback.hidden=true;
   if(!text){status.textContent="כתבו בבקשה את הפרטים לפני השליחה.";freeText.focus();return}
-  if(!files.length){status.textContent="צרפו בבקשה תמונה של החוגג/ת.";return}
+  if(!files.length){status.textContent=celebrantCount()>1?"צרפו בבקשה תמונה משותפת של החוגגים, או תמונות נפרדות של כל חוגג/ת.":"צרפו בבקשה תמונה של החוגג/ת.";return}
   const error=photoError(files);
   if(error){status.textContent=error;return}
   submit.disabled=true;status.textContent="שולחים לעמית…";
@@ -47,7 +55,7 @@ form.addEventListener("submit",async event=>{
     const images=await Promise.all(files.map(imageToPayload));
     let response;
     try{
-      response=await fetch("https://me-west1-amit-mitrani-crm.cloudfunctions.net/submitSimpleInvitationRequest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({access,freeText:text,images})});
+      response=await fetch("https://me-west1-amit-mitrani-crm.cloudfunctions.net/submitSimpleInvitationRequest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({access,celebrantCount:celebrantCount(),freeText:text,images})});
     }catch(networkError){
       status.textContent="";
       showFallback(text);
