@@ -367,9 +367,13 @@ export const submitSimpleInvitationRequest = onRequest({ region: "me-west1", cor
   const token = String(body.access || "");
   const tokenHash = createHash("sha256").update(token.toUpperCase()).digest("hex");
   const freeText = text(body.freeText, "").slice(0, 2000);
+  const contactName = text(body.contactName, "").slice(0, 40);
+  const contactPhoneRaw = String(body.contactPhone || "").replace(/[^\d+]/g, "");
+  const contactPhone = (/^05\d{8}$/.test(contactPhoneRaw) ? contactPhoneRaw : contactPhoneRaw.startsWith("+972") && /^05\d{8}$/.test("0" + contactPhoneRaw.slice(4)) ? "0" + contactPhoneRaw.slice(4) : contactPhoneRaw.startsWith("972") && contactPhoneRaw.length === 12 && /^05\d{8}$/.test("0" + contactPhoneRaw.slice(3)) ? "0" + contactPhoneRaw.slice(3) : "");
   const celebrantCount = Number.isInteger(body.celebrantCount) && body.celebrantCount >= 1 && body.celebrantCount <= 5 ? body.celebrantCount : 1;
   const images = Array.isArray(body.images) ? body.images.slice(0, 8) : [];
   const originalPayloadSize = images.reduce((total, image) => total + String(image?.original?.data || "").length, 0);
+  if (!contactName || !contactPhone) { response.status(400).json({ message: "מלאו שם פרטי וטלפון נייד תקין" }); return; }
   if (!/^[A-Za-z0-9_-]{40,100}$/.test(token) || !freeText || !images.length || originalPayloadSize > 25200000) { response.status(400).json({ message: "כתבו את הפרטים וצרפו תמונה" }); return; }
   const accessRef = db.collection("invitationRequestAccess").doc(tokenHash);
   try {
@@ -395,7 +399,7 @@ export const submitSimpleInvitationRequest = onRequest({ region: "me-west1", cor
       const fresh = await transaction.get(accessRef), data = fresh.data();
       if (!fresh.exists || data?.active !== true || data?.used === true || data?.expiresAt?.toDate?.() <= new Date()) throw new Error("access");
       transaction.update(accessRef, { used: true, usedAt: FieldValue.serverTimestamp(), requestId: requestRef.id });
-      transaction.set(requestRef, { status: "pending", type: "simple", celebrantCount, freeText, images: storedImages, createdAt: FieldValue.serverTimestamp() });
+      transaction.set(requestRef, { status: "pending", type: "simple", celebrantCount, contactName, contactPhone, freeText, images: storedImages, createdAt: FieldValue.serverTimestamp() });
     });
     response.status(201).json({ ok: true });
   } catch (error) {

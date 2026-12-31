@@ -1,8 +1,9 @@
 const $=selector=>document.querySelector(selector);
-const params=new URLSearchParams(location.search),access=params.get("access")||"",form=$("#request-form"),status=$("#request-status"),freeText=$("#free-text"),photoInput=$("#photos"),photoName=$("#photo-name"),photoThumbs=$("#photo-thumbs"),submit=form.querySelector('button[type="submit"]'),fallback=$("#fallback"),fallbackLink=$("#fallback-whatsapp"),photoHint=$("#photo-hint"),photoLabel=$("#photo-picker-label");
+const params=new URLSearchParams(location.search),access=params.get("access")||"",form=$("#request-form"),status=$("#request-status"),freeText=$("#free-text"),photoInput=$("#photos"),photoName=$("#photo-name"),photoThumbs=$("#photo-thumbs"),submit=form.querySelector('button[type="submit"]'),fallback=$("#fallback"),fallbackLink=$("#fallback-whatsapp"),photoHint=$("#photo-hint"),photoLabel=$("#photo-picker-label"),contactName=$("#contact-name"),contactPhone=$("#contact-phone");
 const MAX_ORIGINAL_FILE_BYTES=10*1024*1024,MAX_ORIGINAL_TOTAL_BYTES=18*1024*1024,MAX_PHOTOS=8;
 const clean=value=>String(value||"").trim();
 const ACCESS_OK=/^[A-Za-z0-9_-]{40,100}$/.test(access);
+const normalizePhone=value=>{let digits=String(value||"").replace(/[^\d+]/g,"");if(digits.startsWith("+972"))digits="0"+digits.slice(4);else if(digits.startsWith("972")&&digits.length===12)digits="0"+digits.slice(3);digits=digits.replace(/\D/g,"");return /^05\d{8}$/.test(digits)?digits:""};
 const celebrantCount=()=>Math.min(5,Math.max(1,Number(form.querySelector('input[name="celebrantCount"]:checked')?.value)||1));
 const updatePhotoWording=()=>{
   const multi=celebrantCount()>1;
@@ -36,17 +37,19 @@ const showPhotos=()=>{
 photoInput.addEventListener("change",showPhotos);
 const toBase64=file=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||"").split(",")[1]||"");reader.onerror=reader.onabort=reject;reader.readAsDataURL(file)});
 const imageToPayload=async file=>{const originalType=extensionType(file),isHeic=/^image\/(heic|heif)$/.test(originalType);if(!originalType)throw new Error("אפשר לצרף תמונה מסוג JPG, PNG, WEBP או תמונת iPhone.");if(file.size>MAX_ORIGINAL_FILE_BYTES)throw new Error("אחת התמונות גדולה מ־10MB. בחרו תמונה קטנה יותר.");const originalData=await toBase64(file);try{const source=await createImageBitmap(file),scale=Math.min(1,1400/Math.max(source.width,source.height)),canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(source.width*scale));canvas.height=Math.max(1,Math.round(source.height*scale));canvas.getContext("2d").drawImage(source,0,0,canvas.width,canvas.height);let data="",quality=.84;for(let i=0;i<5;i+=1){data=canvas.toDataURL("image/jpeg",quality).split(",")[1];if(data.length<=360000)break;quality-=.12}if(data.length>420000)throw new Error("אחת התמונות גדולה מדי. נסו תמונה אחרת.");return{name:file.name.slice(0,100),contentType:"image/jpeg",data,childIndex:null,original:{name:file.name.slice(0,100),contentType:originalType,data:originalData}}}catch(error){if(!isHeic)throw new Error("לא הצלחנו לפתוח את התמונה. נסו תמונה אחרת.");if(file.size>3*1024*1024)throw new Error("תמונת ה‑iPhone גדולה מדי. בחרו תמונה אחרת או גרסה קטנה יותר.");return{name:file.name.slice(0,100),contentType:originalType,data:originalData,childIndex:null,original:{name:file.name.slice(0,100),contentType:originalType,data:originalData}}}};
-const showFallback=text=>{
-  fallbackLink.href=`https://wa.me/972523416151?text=${encodeURIComponent(`היי עמית, אלה הפרטים להזמנה הדיגיטלית:\nמספר חוגגים: ${celebrantCount()}\n${text}\n(מצרף/ת גם תמונות)`)}`;
+const showFallback=(text,name,phone)=>{
+  fallbackLink.href=`https://wa.me/972523416151?text=${encodeURIComponent(`היי עמית, אלה הפרטים להזמנה הדיגיטלית:\nמספר חוגגים: ${celebrantCount()}\nאיש קשר: ${name}\nטלפון: ${phone}\n${text}\n(מצרף/ת גם תמונות)`)}`;
   fallback.hidden=false;
   fallback.scrollIntoView({behavior:"smooth",block:"center"});
 };
 form.addEventListener("submit",async event=>{
   event.preventDefault();
   if(!ACCESS_OK){$("#access-warning").hidden=false;$("#chat").hidden=true;return}
-  const text=clean(freeText.value).slice(0,2000),files=[...(photoInput.files||[])];
+  const text=clean(freeText.value).slice(0,2000),name=clean(contactName.value).slice(0,40),phone=normalizePhone(contactPhone.value),files=[...(photoInput.files||[])];
   fallback.hidden=true;
   if(!text){status.textContent="כתבו בבקשה את הפרטים לפני השליחה.";freeText.focus();return}
+  if(!name){status.textContent="מלאו בבקשה את השם הפרטי שלכם, שיופיע בהזמנה כאיש קשר.";contactName.focus();return}
+  if(!phone){status.textContent="מלאו בבקשה טלפון נייד תקין, לדוגמה 050-1234567.";contactPhone.focus();return}
   if(!files.length){status.textContent=celebrantCount()>1?"צרפו בבקשה תמונה משותפת של החוגגים, או תמונות נפרדות של כל חוגג/ת.":"צרפו בבקשה תמונה של החוגג/ת.";return}
   const error=photoError(files);
   if(error){status.textContent=error;return}
@@ -55,22 +58,22 @@ form.addEventListener("submit",async event=>{
     const images=await Promise.all(files.map(imageToPayload));
     let response;
     try{
-      response=await fetch("https://me-west1-amit-mitrani-crm.cloudfunctions.net/submitSimpleInvitationRequest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({access,celebrantCount:celebrantCount(),freeText:text,images})});
+      response=await fetch("https://me-west1-amit-mitrani-crm.cloudfunctions.net/submitSimpleInvitationRequest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({access,celebrantCount:celebrantCount(),contactName:name,contactPhone:phone,freeText:text,images})});
     }catch(networkError){
       status.textContent="";
-      showFallback(text);
+      showFallback(text,name,phone);
       return;
     }
     if(response.ok){$("#request-card").hidden=true;$("#request-done").hidden=false;return}
     const serverMessage=(await response.json().catch(()=>({}))).message||"";
     if(response.status===404||response.status===405||response.status>=500){
       status.textContent="";
-      showFallback(text);
+      showFallback(text,name,phone);
       return;
     }
     if(/קישור/.test(serverMessage)){
       status.textContent="הקישור האישי פג תוקף או שכבר נעשה בו שימוש. אפשר לשלוח את הפרטים לעמית ישירות ב־WhatsApp:";
-      showFallback(text);
+      showFallback(text,name,phone);
       return;
     }
     status.textContent=serverMessage||"לא הצלחנו לשלוח. נסו שוב.";
