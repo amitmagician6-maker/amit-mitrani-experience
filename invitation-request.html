@@ -1,18 +1,27 @@
 <!doctype html>
 <html lang="he" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>פרטים להזמנה | עמית מיטרני</title><link rel="stylesheet" href="assets/invitation-request.css?v=5"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>פרטים להזמנה | עמית מיטרני</title><link rel="stylesheet" href="assets/invitation-request.css?v=6"></head>
 <body>
   <main class="request-shell"><header><a class="brand" href="./">עמית <b>מיטרני</b></a><p>פרטים להכנת ההזמנה הדיגיטלית</p></header>
-  <section class="request-card" id="request-card"><div class="access-warning" id="access-warning" hidden><h1>הקישור האישי חסר או פג תוקף</h1><p>כדי למלא את פרטי ההזמנה צריך קישור אישי מעמית. אם הקישור שקיבלתם לא עובד, שלחו לעמית הודעה והוא ישלח קישור חדש.</p><a class="whatsapp-button" href="https://wa.me/972523416151?text=%D7%94%D7%99%D7%99%20%D7%A2%D7%9E%D7%99%D7%AA%2C%20%D7%94%D7%A7%D7%99%D7%A9%D7%95%D7%A8%20%D7%9C%D7%9E%D7%99%D7%9C%D7%95%D7%99%20%D7%A4%D7%A8%D7%98%D7%99%20%D7%94%D7%94%D7%96%D7%9E%D7%A0%D7%94%20%D7%9C%D7%90%20%D7%A2%D7%95%D7%91%D7%93%20%D7%9C%D7%99%2C%20%D7%90%D7%A4%D7%A9%D7%A8%20%D7%A7%D7%99%D7%A9%D7%95%D7%A8%20%D7%97%D7%93%D7%A9%3F" target="_blank" rel="noopener">בקשת קישור חדש ב־WhatsApp</a></div><div class="intro"><span>כמה דקות וזה אצל עמית לבדיקה</span><h1>נכין יחד הזמנה מדויקת</h1><p>מלאו את הפרטים ותמונות החוגג/ים. ההזמנה לא תפורסם עד שעמית יאשר אותה.</p></div>
-    <form id="request-form">
-      <fieldset><legend>החוגג/ים</legend><label>כמה ילדים חוגגים?<select id="children-count" required><option value="">בחירה</option><option value="1">ילד/ה אחד/ת</option><option value="2">שני ילדים</option><option value="3">שלושה ילדים</option><option value="4">ארבעה ילדים</option></select></label><div id="children-list"></div><div id="photo-mode" class="photo-mode" hidden><strong>איך תרצו להעלות תמונות?</strong><label><input type="radio" name="photoMode" value="individual" checked> תמונה נפרדת לכל ילד/ה</label><label><input type="radio" name="photoMode" value="shared"> יום הולדת משותף — תמונות של כולם יחד</label></div><div id="photo-upload-area"></div></fieldset>
-      <fieldset><legend>פרטי האירוע</legend><div class="two"><label>תאריך<input name="eventDate" type="date" required></label><label>שעת תחילה<input name="eventTime" type="time" required value="17:00"></label></div><label>סגנון רצוי להזמנה<input name="style" maxlength="80" placeholder="לדוגמה: קסמים, כדורגל, נסיכות או חלל"></label><label>הערות לעמית — לא חובה<textarea name="notes" maxlength="300" rows="3" placeholder="לדוגמה: צבעים אהובים, נושא מיוחד, או משהו שחשוב שנדע"></textarea></label></fieldset>
-      <fieldset class="address-block"><legend>מקום האירוע</legend><p>מלאו את שם המקום והעיר או היישוב. רחוב ומספר בית רק אם יש — באולם, בית עם או מושב אפשר להשאיר ריק.</p><div class="two"><label>שם המקום<input name="venueName" maxlength="80" placeholder="לדוגמה: בית העם האסם"></label><label>עיר / יישוב<input name="city" required maxlength="60" placeholder="ראשון לציון או מושב חדיד"></label></div><div class="two"><label>רחוב — לא חובה<input name="street" maxlength="80" placeholder="נחל שורק"></label><label>מספר בית — לא חובה<input name="houseNumber" maxlength="12" inputmode="numeric" placeholder="25"></label></div><label>סוג המקום<select name="venueType" required><option value="">בחירה</option><option>בית</option><option>חדר דיירים</option><option>אולם</option><option>בית העם / מתנ״ס</option><option>מושב / יישוב</option><option>גינה / פארק</option><option>אחר</option></select></label><label>פירוט נוסף למקום<input name="venueDetails" maxlength="120" placeholder="לדוגמה: חדר דיירים, כניסה ב׳, קומה 1"></label><div class="address-example">דוגמאות: בית העם האסם, מושב חדיד — או רחוב נחל שורק 25, ראשון לציון</div></fieldset>
-      <fieldset><legend>איש קשר</legend><div class="two"><label>שם איש הקשר<input name="contactName" required maxlength="50" placeholder="דנה"></label><label>טלפון<input name="contactPhone" required inputmode="tel" maxlength="30" placeholder="052-1234567"></label></div></fieldset>
-      <label class="terms"><input name="consent" type="checkbox" required> אני מאשר/ת שהתמונות והפרטים ישמשו להכנת ההזמנה.</label>
-      <button class="primary" type="submit">שליחת הבקשה לעמית</button><p class="status" id="request-status" role="status"></p>
-    </form>
-  </section><section class="done" id="request-done" hidden><h1>הבקשה נשלחה ✓</h1><p>עמית קיבל את הפרטים והתמונות. לאחר בדיקה הוא יכין את ההזמנה וישלח לכם קישור.</p></section></main>
-  <script type="module" src="assets/invitation-request.js?v=6"></script>
+  <section class="request-card" id="request-card">
+    <div class="access-warning" id="access-warning" hidden><h1>הקישור האישי חסר או פג תוקף</h1><p>כדי לשלוח את פרטי ההזמנה צריך קישור אישי מעמית. אם הקישור שקיבלתם לא עובד, שלחו לעמית הודעה והוא ישלח קישור חדש.</p><a class="whatsapp-button" href="https://wa.me/972523416151?text=%D7%94%D7%99%D7%99%20%D7%A2%D7%9E%D7%99%D7%AA%2C%20%D7%94%D7%A7%D7%99%D7%A9%D7%95%D7%A8%20%D7%9C%D7%A9%D7%9C%D7%99%D7%97%D7%AA%20%D7%A4%D7%A8%D7%98%D7%99%20%D7%94%D7%94%D7%96%D7%9E%D7%A0%D7%94%20%D7%9C%D7%90%20%D7%A2%D7%95%D7%91%D7%93%20%D7%9C%D7%99%2C%20%D7%90%D7%A4%D7%A9%D7%A8%20%D7%A7%D7%99%D7%A9%D7%95%D7%A8%20%D7%97%D7%93%D7%A9%3F" target="_blank" rel="noopener">בקשת קישור חדש ב־WhatsApp</a></div>
+    <div class="chat" id="chat">
+      <div class="bubble bubble-amit"><span class="bubble-name">עמית מיטרני</span><p>בינתיים שלחי לי בבקשה פרטים מדויקים בצורה מסודרת: תאריך, שעה, עיר, רחוב, שם החוגג/ת, גיל ותמונה, בשביל שאוכל להכין לכם הזמנה דיגיטלית.</p></div>
+      <form id="request-form">
+        <label class="sr-only" for="free-text">כתבו את הפרטים</label>
+        <textarea id="free-text" name="freeText" rows="5" maxlength="2000" required placeholder="לדוגמה: עתי חוגג 7, יום רביעי 20.1 בשעה 16:30, בית העם האסם, מושב חדיד"></textarea>
+        <label class="file-picker" for="photos"><span>צירוף תמונה</span><input id="photos" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple></label>
+        <p class="file-name" id="photo-name" aria-live="polite">לא נבחרה תמונה</p>
+        <div class="photo-thumbs" id="photo-thumbs"></div>
+        <p class="consent-line">בשליחה אתם מאשרים שהפרטים והתמונה ישמשו להכנת ההזמנה.</p>
+        <button class="primary" type="submit">שליחה לעמית</button>
+        <p class="status" id="request-status" role="status"></p>
+        <div class="fallback" id="fallback" hidden><p>לא הצלחנו לשלוח מכאן. אפשר לשלוח את הפרטים ישירות לעמית ב־WhatsApp — הטקסט שכתבתם כבר בפנים, רק לצרף שם את התמונה.</p><a class="whatsapp-button" id="fallback-whatsapp" href="https://wa.me/972523416151" target="_blank" rel="noopener">שליחה לעמית ב־WhatsApp</a></div>
+      </form>
+    </div>
+  </section>
+  <section class="done" id="request-done" hidden><h1>הפרטים התקבלו ✓</h1><p>תודה! עמית יכין את ההזמנה וישלח לכם אותה לאישור.</p></section>
+  </main>
+  <script type="module" src="assets/invitation-request.js?v=7"></script>
 </body>
 </html>

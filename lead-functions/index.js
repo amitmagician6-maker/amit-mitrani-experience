@@ -357,6 +357,52 @@ export const submitInvitationRequest = onRequest({ region: "me-west1", cors: tru
   }
 });
 
+// Simple chat-like request: the client writes the details freely in one box
+// (like a WhatsApp message) and attaches photos. Same one-time personal link
+// and image storage as submitInvitationRequest; Muse reads the free text
+// from the lab queue and prepares the invitation.
+export const submitSimpleInvitationRequest = onRequest({ region: "me-west1", cors: true }, async (request, response) => {
+  if (request.method !== "POST") { response.status(405).json({ message: "Method not allowed" }); return; }
+  const body = request.body || {};
+  const token = String(body.access || "");
+  const tokenHash = createHash("sha256").update(token.toUpperCase()).digest("hex");
+  const freeText = text(body.freeText, "").slice(0, 2000);
+  const images = Array.isArray(body.images) ? body.images.slice(0, 8) : [];
+  const originalPayloadSize = images.reduce((total, image) => total + String(image?.original?.data || "").length, 0);
+  if (!/^[A-Za-z0-9_-]{40,100}$/.test(token) || !freeText || !images.length || originalPayloadSize > 25200000) { response.status(400).json({ message: "כתבו את הפרטים וצרפו תמונה" }); return; }
+  const accessRef = db.collection("invitationRequestAccess").doc(tokenHash);
+  try {
+    const access = await accessRef.get();
+    if (!access.exists || access.data()?.active !== true || access.data()?.used === true || access.data()?.expiresAt?.toDate?.() <= new Date()) { response.status(403).json({ message: "הקישור אינו תקין או שכבר נעשה בו שימוש" }); return; }
+    const requestRef = db.collection("invitationRequests").doc();
+    const storedImages = [];
+    for (let index = 0; index < images.length; index += 1) {
+      const image = images[index] || {}, encoded = String(image.data || ""), contentType = String(image.contentType || "");
+      const imageLimit = /^image\/(heic|heif)$/.test(contentType) ? 4200000 : 420000;
+      if (!/^image\/(jpeg|png|webp|heic|heif)$/.test(contentType) || !/^[A-Za-z0-9+/=]+$/.test(encoded) || encoded.length > imageLimit) throw new Error("image");
+      const extension = contentType === "image/png" ? "png" : contentType === "image/webp" ? "webp" : contentType === "image/heic" ? "heic" : contentType === "image/heif" ? "heif" : "jpg";
+      const path = `invitation-request-media/${requestRef.id}/${index}.${extension}`;
+      const original = image.original || {}, originalData = String(original.data || ""), originalContentType = String(original.contentType || ""), originalName = text(original.name, image.name || "תמונה").slice(0, 100);
+      const originalExtension = originalContentType === "image/png" ? "png" : originalContentType === "image/webp" ? "webp" : originalContentType === "image/heic" ? "heic" : originalContentType === "image/heif" ? "heif" : "jpg";
+      if (!/^image\/(jpeg|png|webp|heic|heif)$/.test(originalContentType) || !/^[A-Za-z0-9+/=]+$/.test(originalData) || originalData.length > 14000000) throw new Error("original-image");
+      const originalPath = `invitation-request-media/${requestRef.id}/original-${index}.${originalExtension}`;
+      await (await import("firebase-admin/storage")).getStorage().bucket().file(path).save(Buffer.from(encoded, "base64"), { metadata: { contentType } });
+      await (await import("firebase-admin/storage")).getStorage().bucket().file(originalPath).save(Buffer.from(originalData, "base64"), { metadata: { contentType: originalContentType } });
+      storedImages.push({ path, childIndex: null, contentType, name: text(image.name, "תמונה").slice(0, 100), originalPath, originalContentType, originalName });
+    }
+    await db.runTransaction(async transaction => {
+      const fresh = await transaction.get(accessRef), data = fresh.data();
+      if (!fresh.exists || data?.active !== true || data?.used === true || data?.expiresAt?.toDate?.() <= new Date()) throw new Error("access");
+      transaction.update(accessRef, { used: true, usedAt: FieldValue.serverTimestamp(), requestId: requestRef.id });
+      transaction.set(requestRef, { status: "pending", type: "simple", freeText, images: storedImages, createdAt: FieldValue.serverTimestamp() });
+    });
+    response.status(201).json({ ok: true });
+  } catch (error) {
+    console.error("submitSimpleInvitationRequest failed", error);
+    response.status(400).json({ message: "לא הצלחנו לשלוח את הבקשה. נסו שוב." });
+  }
+});
+
 // Credentials arrive only over HTTPS, go straight to Secret Manager, and are
 // never returned, stored in Firestore, or included in logs.
 export const configureMorningSecrets = onRequest({
