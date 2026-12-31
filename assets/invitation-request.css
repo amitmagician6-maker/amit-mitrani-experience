@@ -38,13 +38,18 @@ textarea:focus{outline:2px solid rgba(240,196,103,.6);border-color:var(--gold)}
 .primary{min-height:56px;border:0;border-radius:13px;color:var(--ink);background:var(--gold);font:900 18px inherit;cursor:pointer}
 .primary:disabled{opacity:.6;cursor:wait}
 .status{min-height:22px;margin:0;color:var(--gold);text-align:center;line-height:1.55}
-.fallback{padding:16px;border:1px solid rgba(37,211,102,.45);border-radius:16px;background:rgba(37,211,102,.07);text-align:center}
-.fallback p{margin:0 0 13px;color:var(--muted);line-height:1.6}
 .whatsapp-button{display:inline-block;padding:13px 20px;border-radius:12px;color:#10240f;background:#25d366;font-weight:900;text-decoration:none}
 .access-warning{padding:18px;border:1px solid rgba(240,196,103,.55);border-radius:16px;background:rgba(240,196,103,.1);text-align:center}
 .access-warning h1{margin:0 0 8px;font-size:24px;color:var(--gold)}
 .access-warning p{margin:0 0 14px;color:var(--muted);line-height:1.6}
-.done{text-align:center}.done h1{color:var(--gold)}.done p{color:var(--muted);line-height:1.65}
+.done{text-align:center;padding-top:clamp(30px,8vw,48px);padding-bottom:clamp(30px,8vw,48px)}
+.done-check{display:grid;place-items:center;width:78px;height:78px;margin:0 auto 18px;border-radius:50%;color:#10240f;background:#25d366;font-size:44px;font-weight:900;box-shadow:0 12px 34px rgba(37,211,102,.35)}
+.done h1{margin:0 0 10px;color:var(--gold);font-size:clamp(28px,7vw,36px);line-height:1.25}
+.done p{color:var(--muted);line-height:1.65}
+.done .done-lead{margin:0 0 14px;color:var(--text);font-size:19px;font-weight:800}
+.done .done-next{margin:0 auto 22px;max-width:460px;font-size:16px}
+.whatsapp-button-big{display:block;width:100%;padding:17px 20px;border-radius:14px;font-size:18px;text-align:center}
+.whatsapp-button-secondary{color:var(--gold);background:transparent;border:1px solid rgba(240,196,103,.65);box-shadow:none}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 [hidden]{display:none!important}
 @media(max-width:540px){.request-shell{width:min(100% - 20px,640px);padding-top:18px}.request-card{padding:18px}.bubble{max-width:100%}}
